@@ -98,7 +98,7 @@ export const homePage = (config, referrals) => {
   const checked = latestCheck(referrals);
   const url = absoluteUrl(siteUrl);
   const title = firstThatFits(
-    names.map((_, i) => `Honest Referral Codes ${year}: ${listNames(names, names.length - i)}`),
+    names.map((_, i) => `${config.name}: Referral Codes ${year} — ${listNames(names, names.length - i)}`),
     TITLE_MAX,
   );
   const description = fitSentences(
