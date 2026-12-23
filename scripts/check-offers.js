@@ -6,11 +6,17 @@
  *   node scripts/check-offers.js [--dry-run] [--only <slug>] [--report <file>] [--results <file>]
  *
  * Environment:
- *   GITHUB_TOKEN / OFFER_CHECK_API_KEY  bearer token for the model API (GitHub Models by default)
- *   OFFER_CHECK_MODEL                   model id (default openai/gpt-4.1-mini)
- *   OFFER_CHECK_API_URL                 any OpenAI-compatible chat completions endpoint
+ *   OFFER_CHECK_PROVIDER   "copilot" (default) runs GitHub Copilot CLI (`copilot` on PATH, or COPILOT_BIN);
+ *                          in Actions it authenticates with GITHUB_TOKEN plus the `copilot-requests: write` permission.
+ *                          "openai" calls any OpenAI-compatible chat completions API instead.
+ *   OFFER_CHECK_MODEL      model id (default "auto" for Copilot, which picks an available model)
+ *   OFFER_CHECK_API_URL / OFFER_CHECK_API_KEY   endpoint and key for the "openai" provider
+ *   OFFER_CHECK_SKIP_MODEL=1                     fetch and filter sources only (handy for local testing)
  */
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
@@ -24,9 +30,10 @@ import {
 } from '../src/lib/offer-check.js';
 
 const DATA_FILE = fileURLToPath(new URL('../src/data/referrals.json', import.meta.url));
-const API_URL = process.env.OFFER_CHECK_API_URL || 'https://models.github.ai/inference/chat/completions';
-const API_KEY = process.env.OFFER_CHECK_API_KEY || process.env.GITHUB_TOKEN || '';
-const MODEL = process.env.OFFER_CHECK_MODEL || 'openai/gpt-4.1-mini';
+const PROVIDER = process.env.OFFER_CHECK_SKIP_MODEL ? 'none' : process.env.OFFER_CHECK_PROVIDER || 'copilot';
+const MODEL = process.env.OFFER_CHECK_MODEL || (PROVIDER === 'copilot' ? 'auto' : 'gpt-4.1-mini');
+const API_URL = process.env.OFFER_CHECK_API_URL || 'https://api.openai.com/v1/chat/completions';
+const API_KEY = process.env.OFFER_CHECK_API_KEY || '';
 const SOURCE_BUDGET = 12_000;
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -102,36 +109,99 @@ const gatherSources = async (fetcher, referral) => {
   return { text: sections.join('\n\n'), failures };
 };
 
-const callModel = async (messages) => {
+const extractJson = (text) => {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
+};
+
+const parseReply = (content) => {
+  try {
+    return parseModelReply(extractJson(String(content ?? '')));
+  } catch (error) {
+    throw new Error(`${error.message} — reply began: ${JSON.stringify(String(content).slice(0, 160))}`);
+  }
+};
+
+/**
+ * Runs Copilot CLI as a plain text-in/text-out model: no tools, MCP servers or repository instructions,
+ * in an empty directory. The prompt goes in on stdin (no command-line length limits); untrusted page text
+ * can't do anything beyond influencing the reply, which is still checked verbatim against the sources.
+ */
+const runCopilot = (messages) =>
+  new Promise((resolve, reject) => {
+    const [system, user] = messages;
+    const prompt = `${system.content}\n\nReply with a single JSON object that matches this JSON Schema, and nothing else:\n${JSON.stringify(RESULT_SCHEMA)}\n\n${user.content}`;
+    const bin = process.env.COPILOT_BIN || 'copilot';
+    const [command, prefix] = bin.endsWith('.js') ? [process.execPath, [bin]] : [bin, []];
+    const cwd = mkdtempSync(path.join(tmpdir(), 'offer-check-'));
+    const child = spawn(
+      command,
+      [
+        ...prefix,
+        '--silent',
+        '--no-color',
+        '--stream',
+        'off',
+        '--model',
+        MODEL,
+        '--available-tools',
+        '--disable-builtin-mcps',
+        '--no-custom-instructions',
+        '--no-ask-user',
+        '--no-auto-update',
+      ],
+      { cwd, stdio: ['pipe', 'pipe', 'pipe'] },
+    );
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => child.kill(), 240_000);
+    child.stdout.on('data', (d) => (stdout += d));
+    child.stderr.on('data', (d) => (stderr += d));
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      reject(new Error(`could not start Copilot CLI (${error.message}); install it with "npm install -g @github/copilot"`));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      rmSync(cwd, { recursive: true, force: true });
+      if (code === 0 && stdout.trim()) resolve(stdout);
+      else reject(new Error(`Copilot CLI exited with ${code}: ${(stderr || stdout).trim().slice(0, 300)}`));
+    });
+    child.stdin.end(prompt);
+  });
+
+const callCopilot = async (messages) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return parseReply(await runCopilot(messages));
+    } catch (error) {
+      if (attempt >= 2) throw error;
+      console.warn(`  ${error.message.split('\n')[0]}; retrying`);
+      await sleep(15_000);
+    }
+  }
+};
+
+const callOpenAi = async (messages) => {
   let format = { type: 'json_schema', json_schema: { name: 'offer_check', strict: true, schema: RESULT_SCHEMA } };
   for (let attempt = 1; attempt <= 4; attempt++) {
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${API_KEY}`,
-        'content-type': 'application/json',
-        accept: 'application/vnd.github+json',
-        'x-github-api-version': '2022-11-28',
-      },
+      headers: { authorization: `Bearer ${API_KEY}`, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ model: MODEL, messages, temperature: 0, response_format: format }),
     });
+    const text = await response.text();
     if (response.ok) {
-      const text = await response.text();
       let body;
       try {
         body = JSON.parse(text);
       } catch {
-        throw new Error(`model API returned non-JSON (${response.status}, ${response.headers.get('content-type')}): ${text.slice(0, 200)}`);
+        throw new Error(`model API returned non-JSON (${response.headers.get('content-type')}): ${text.slice(0, 200)}`);
       }
-      const content = body.choices?.[0]?.message?.content;
-      try {
-        return parseModelReply(content);
-      } catch (error) {
-        throw new Error(`${error.message} — reply began: ${JSON.stringify(String(content).slice(0, 160))}`);
-      }
+      return parseReply(body.choices?.[0]?.message?.content);
     }
-    const detail = (await response.text()).slice(0, 300);
-    if (response.status === 400 && format.type === 'json_schema' && /response_format|json_schema|schema/i.test(detail)) {
+    if (response.status === 400 && format.type === 'json_schema' && /response_format|json_schema|schema/i.test(text)) {
       format = { type: 'json_object' };
       continue;
     }
@@ -141,10 +211,12 @@ const callModel = async (messages) => {
       await sleep(wait * 1000);
       continue;
     }
-    throw new Error(`model API ${response.status}: ${detail}`);
+    throw new Error(`model API ${response.status}: ${text.slice(0, 300)}`);
   }
   throw new Error('model API kept failing (rate limited?)');
 };
+
+const callModel = PROVIDER === 'copilot' ? callCopilot : PROVIDER === 'openai' ? callOpenAi : null;
 
 const main = async () => {
   const raw = readFileSync(DATA_FILE, 'utf8').replace(/\r\n/g, '\n');
@@ -153,7 +225,8 @@ const main = async () => {
   const selected = new Set(args.only ?? referrals.map((r) => r.slug));
   const unknownSlugs = [...selected].filter((s) => !referrals.some((r) => r.slug === s));
   if (unknownSlugs.length) throw new Error(`Unknown slug(s): ${unknownSlugs.join(', ')}`);
-  if (!API_KEY) console.warn('No GITHUB_TOKEN or OFFER_CHECK_API_KEY set — fetching sources only.');
+  if (PROVIDER === 'openai' && !API_KEY) throw new Error('OFFER_CHECK_API_KEY is required for the "openai" provider.');
+  if (!callModel) console.warn('Model calls skipped — fetching sources only.');
 
   const fetcher = await createFetcher();
   const outcomes = [];
@@ -170,8 +243,8 @@ const main = async () => {
       let outcome;
       if (!sources.text) {
         outcome = { slug: referral.slug, name: referral.name, status: 'unknown', applied: [], rejected: [], notes: ['No source page could be read.'] };
-      } else if (!API_KEY) {
-        outcome = { slug: referral.slug, name: referral.name, status: 'unknown', applied: [], rejected: [], notes: [`Read ${sources.text.length} characters; no model token.`] };
+      } else if (!callModel) {
+        outcome = { slug: referral.slug, name: referral.name, status: 'unknown', applied: [], rejected: [], notes: [`Read ${sources.text.length} characters; model calls skipped.`] };
       } else {
         try {
           const result = await callModel(buildMessages(referral, sources.text));
@@ -195,7 +268,7 @@ const main = async () => {
   const contentChanged = outcomes.some((o) => o.applied.length);
   if (changed && !args['dry-run']) writeFileSync(DATA_FILE, json);
 
-  const report = renderReport({ outcomes, referrals: updated, today, model: API_KEY ? MODEL : '' });
+  const report = renderReport({ outcomes, referrals: updated, today, model: callModel ? `${PROVIDER} · ${MODEL}` : '' });
   const bySlug = new Map(updated.map((r) => [r.slug, r]));
   const attention = outcomes.some((o) => needsAttention(o, bySlug.get(o.slug), today));
   console.log(`\n${report}`);
@@ -209,8 +282,8 @@ const main = async () => {
     );
   }
 
-  if (API_KEY && outcomes.some((o) => o.status === 'error') && !outcomes.some((o) => o.youGet)) {
-    throw new Error('Every model call failed — check the token, model name and the workflow\'s `models: read` permission.');
+  if (callModel && outcomes.some((o) => o.status === 'error') && !outcomes.some((o) => o.youGet)) {
+    throw new Error("Every model call failed — check the model name, Copilot access and the workflow's `copilot-requests: write` permission.");
   }
 };
 

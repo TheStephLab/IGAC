@@ -6,7 +6,7 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 
 ### Added
 
-- Daily offer check (`.github/workflows/check-offers.yml`). It reads each provider's own pages and uses GitHub Models to confirm or update the "You get" / "I get" rewards and the text that depends on them. Vetted changes ship through an auto-merged pull request and a redeploy. Rejected or unverifiable results, and offers not confirmed for 60 days, are tracked in an `offer-check` issue.
+- Daily offer check (`.github/workflows/check-offers.yml`). It reads each provider's own pages and uses GitHub Copilot CLI (billed to the owner's Copilot plan, no secrets) to confirm or update the "You get" / "I get" rewards and the text that depends on them. Vetted changes ship through an auto-merged pull request and a redeploy. Rejected or unverifiable results, and offers not confirmed for 60 days, are tracked in an `offer-check` issue.
 - Optional `sources` field on each referral, listing the official pages the offer check reads.
 - CI workflow that tests and builds every pull request to `main`.
 

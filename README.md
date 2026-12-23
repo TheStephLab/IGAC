@@ -118,7 +118,7 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
 
 [`.github/workflows/check-offers.yml`](.github/workflows/check-offers.yml) keeps **You get** and **I get** up to date without any manual approval:
 
-1. **Check** (daily at 06:17 UTC, no write access): [`scripts/check-offers.js`](scripts/check-offers.js) opens each offer's `sources` (or its referral link) in headless Chromium and keeps only the reward-related text. It then asks a model on [GitHub Models](https://docs.github.com/github-models) whether each side is confirmed, changed or not stated, and asks for rewritten text when something changed.
+1. **Check** (daily at 06:17 UTC, no write access): [`scripts/check-offers.js`](scripts/check-offers.js) opens each offer's `sources` (or its referral link) in headless Chromium and keeps only the reward-related text. It then asks [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli) whether each side is confirmed, changed or not stated, and asks for rewritten text when something changed. Copilot runs as a plain model in an empty folder, with every tool, MCP server and custom instruction disabled.
 2. **Guard**: [`src/lib/offer-check.js`](src/lib/offer-check.js) trusts nothing the model says. It applies an offer's edits only when:
    - the model's evidence quotes appear word-for-word in the fetched pages
    - every edited field is on a whitelist of text fields (never links, codes, slugs or colours)
@@ -133,14 +133,15 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
 **Setup (once):**
 - In **Settings → Actions → General**, select **Allow GitHub Actions to create and approve pull requests**.
 - The `Protect Main` ruleset must not require approvals or status checks. Pull requests made with `GITHUB_TOKEN` can't trigger other workflows, so they never get CI.
-- Optionally, set the repository variable `OFFER_CHECK_MODEL` (default `openai/gpt-4.1-mini`). GitHub Models is free within its rate limits and uses the workflow's own token (`models: read`), so no secret is needed.
+- No secrets are needed. Copilot authenticates with the workflow's own token (the `copilot-requests: write` permission), and its usage counts against **your** Copilot plan. That is about 13 short requests a day.
+- Optionally, set the repository variable `OFFER_CHECK_MODEL` (**Settings → Secrets and variables → Actions → Variables**) to pin a specific Copilot model by its ID. The default is `auto`, where Copilot picks one of the models available to you.
 
 **Day to day:**
 - Run it on demand from **Actions → Check offers → Run workflow**. You can name specific slugs or tick *dry run*.
 - Read the table in the run summary for every offer's result.
 - To pause it, disable the workflow.
 - Pushing changes to the checker on any branch other than `main` triggers a report-only trial run.
-- Some providers block automated browsers (Vinted currently shows a bot check). Those offers report *unknown* and stay as they are until you check them by hand or the 60-day reminder fires.
+- Some providers block automated browsers or GitHub's data-centre IPs (currently Vinted, Butternut Box, TopCashback and parts of Quidco and AJ Bell). The checker uses whichever `sources` it can read. Those offers report *unknown* and stay as they are until you check them by hand or the 60-day reminder fires.
 
 ## Project layout
 
