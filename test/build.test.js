@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { build } from '../src/build.js';
+import { cspHash } from '../src/lib/seo.js';
+import { referrals } from '../src/referrals.js';
+import { DESCRIPTION_MAX, TITLE_MAX } from '../src/templates/pages.js';
+
+const SITE_URL = 'https://thestephlab.github.io/IGAC/';
+const BASE = '/IGAC/';
+
+let outDir;
+let files;
+const pagePaths = ['index.html', ...referrals.map((r) => `${r.slug}/index.html`), '404.html'];
+const page = (name) => files.get(name);
+const fileForHref = (href) => {
+  const clean = href.split('#')[0];
+  assert.ok(clean.startsWith(BASE), `internal link outside base path: ${href}`);
+  const rel = clean.slice(BASE.length);
+  return path.join(outDir, rel === '' || rel.endsWith('/') ? `${rel}index.html` : rel);
+};
+
+before(async () => {
+  outDir = await mkdtemp(path.join(tmpdir(), 'igac-'));
+  ({ files } = await build({ outDir, env: { SITE_URL, BUILD_DATE: '2026-12-24' } }));
+});
+
+after(() => rm(outDir, { recursive: true, force: true }));
+
+describe('build output', () => {
+  it('writes every page, image and support file', () => {
+    const expected = [
+      ...pagePaths,
+      ...referrals.map((r) => `og/${r.slug}.png`),
+      'og/home.png',
+      'sitemap.xml',
+      'robots.txt',
+      'manifest.webmanifest',
+      'sw.js',
+      'llms.txt',
+      'favicon.svg',
+      '.nojekyll',
+      'icons/apple-touch-icon.png',
+      'icons/icon-maskable-512.png',
+    ];
+    for (const file of expected) assert.ok(existsSync(path.join(outDir, file)), file);
+    assert.ok(!existsSync(path.join(outDir, 'CNAME')));
+  });
+
+  it('gives each indexable page a unique title, description, canonical and h1', () => {
+    const seen = { title: new Set(), description: new Set() };
+    for (const name of pagePaths.filter((p) => p !== '404.html')) {
+      const doc = page(name);
+      const title = doc.match(/<title>(.*?)<\/title>/)[1];
+      const description = doc.match(/<meta name="description" content="(.*?)">/)[1];
+      assert.ok(title.length <= TITLE_MAX, `${name} title is ${title.length} chars`);
+      assert.ok(description.length >= 70 && description.length <= DESCRIPTION_MAX, `${name} description is ${description.length} chars`);
+      assert.ok(!seen.title.has(title) && !seen.description.has(description), `${name} duplicates metadata`);
+      seen.title.add(title);
+      seen.description.add(description);
+      const expectedCanonical = name === 'index.html' ? SITE_URL : `${SITE_URL}${name.replace('index.html', '')}`;
+      assert.ok(doc.includes(`<link rel="canonical" href="${expectedCanonical}">`), `${name} canonical`);
+      assert.equal(doc.match(/<h1[\s>]/g)?.length, 1, `${name} must have exactly one h1`);
+      assert.ok(doc.includes(`<meta property="og:image" content="${SITE_URL}og/`));
+    }
+  });
+
+  it('keeps the 404 page out of the index', () => {
+    assert.match(page('404.html'), /<meta name="robots" content="noindex, follow">/);
+    assert.ok(!page('404.html').includes('rel="canonical"'));
+  });
+
+  it('marks referral links as sponsored and points them at the real referral URLs', () => {
+    for (const r of referrals) {
+      const doc = page(`${r.slug}/index.html`);
+      const escapedUrl = r.url.replaceAll('&', '&amp;');
+      assert.ok(doc.includes(`href="${escapedUrl}"`), `${r.slug} link`);
+      for (const [tag] of doc.matchAll(/<a [^>]*href="https?:\/\/[^"]+"[^>]*>/g)) {
+        if (tag.includes(escapedUrl)) assert.match(tag, /rel="sponsored noopener"/);
+      }
+      if (r.code) assert.ok(doc.includes(`data-copy="${r.code}"`), `${r.slug} copy button`);
+    }
+  });
+
+  it('only links to files that exist', () => {
+    for (const name of pagePaths) {
+      for (const [, href] of page(name).matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+        assert.ok(existsSync(fileForHref(href)), `${name} → ${href}`);
+      }
+    }
+  });
+
+  it('ships valid JSON-LD on every indexable page', () => {
+    for (const name of pagePaths.filter((p) => p !== '404.html')) {
+      const json = page(name).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1];
+      const data = JSON.parse(json);
+      assert.equal(data['@context'], 'https://schema.org');
+      assert.ok(data['@graph'].some((node) => [node['@type']].flat().includes('FAQPage')), `${name} FAQPage`);
+    }
+  });
+
+  it('has a CSP whose hashes match every inline style and script', () => {
+    for (const name of pagePaths) {
+      const doc = page(name);
+      const csp = doc.match(/http-equiv="Content-Security-Policy" content="(.*?)"/)[1].replaceAll('&#39;', "'");
+      assert.ok(!/style="/.test(doc), `${name} has an inline style attribute`);
+      assert.ok(!/\son[a-z]+="/.test(doc), `${name} has an inline event handler`);
+      const style = doc.match(/<style>(.*?)<\/style>/s)[1];
+      assert.ok(csp.includes(`style-src ${cspHash(style)}`), `${name} style hash`);
+      for (const [, type, body] of doc.matchAll(/<script(?: type="([^"]+)")?>(.*?)<\/script>/gs)) {
+        if (type === 'application/ld+json') continue;
+        assert.ok(csp.includes(cspHash(body)), `${name} script hash (${type ?? 'inline'})`);
+      }
+    }
+  });
+
+  it('lists every indexable page in the sitemap with lastmod', async () => {
+    const xml = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
+    assert.ok(xml.includes(`<loc>${SITE_URL}</loc>`));
+    for (const r of referrals) assert.ok(xml.includes(`<loc>${SITE_URL}${r.slug}/</loc><lastmod>${r.lastChecked}</lastmod>`));
+    assert.ok(!xml.includes('404'));
+  });
+
+  it('scopes the manifest and service worker to the base path', async () => {
+    const manifest = JSON.parse(await readFile(path.join(outDir, 'manifest.webmanifest'), 'utf8'));
+    assert.equal(manifest.start_url, BASE);
+    assert.equal(manifest.scope, BASE);
+    const sw = await readFile(path.join(outDir, 'sw.js'), 'utf8');
+    assert.ok(!sw.includes('__'), 'all placeholders replaced');
+    const precache = JSON.parse(sw.match(/const PRECACHE = (\[.*?\]);/)[1]);
+    for (const href of precache) assert.ok(existsSync(fileForHref(href)), `precache ${href}`);
+  });
+
+  it('writes a CNAME only when a custom domain is configured', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'igac-cname-'));
+    try {
+      await build({ outDir: dir, env: { SITE_URL: 'https://refer.example.com/', CNAME: 'refer.example.com' } });
+      assert.equal(await readFile(path.join(dir, 'CNAME'), 'utf8'), 'refer.example.com\n');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

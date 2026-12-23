@@ -1,0 +1,20 @@
+{
+  "name": "igac",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My personal referral codes, with full transparency on what you get and what I get.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "serve": "node scripts/serve.js",
+    "start": "npm run build && npm run serve",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

@@ -1,2 +1,104 @@
-# IGAC
+# IGAC — Steph's Referral Codes
+
 My personal referral codes, with full transparency on what you get and what I get.
+
+A tiny, fast, static site: every offer gets its own SEO-optimised page, and every page is plain pre-rendered HTML with no frameworks, cookies or trackers.
+
+## What you get out of the box
+
+- **Pre-rendered HTML** for the home page, one page per service (`/gousto/`, `/monzo/` …) and a 404 page. Each page inlines its critical CSS, so it is ~8 kB gzipped and needs no render-blocking requests.
+- **SEO**:
+  - unique titles kept to about 60 characters and sentence-aware descriptions of about 160 characters, generated from the data
+  - canonical and hreflang tags, Open Graph and Twitter cards
+  - per-page 1200×630 social images, rendered at build time
+  - JSON-LD (`WebSite`, `Person`, `CollectionPage`/`ItemList`, `FAQPage`, `BreadcrumbList`, `HowTo`)
+  - `sitemap.xml` with `lastmod`, plus `robots.txt` and `llms.txt`
+- **Compliance**: referral links use `rel="sponsored"`, and every offer shows "You get" next to "I get", with a last-checked date.
+- **Performance & resilience**:
+  - a hash-based Content Security Policy
+  - Speculation Rules prerendering for instant navigation
+  - an installable PWA manifest
+  - a service worker that serves network-first pages and keeps the site working offline
+- **Accessibility**:
+  - semantic landmarks and a skip link
+  - visible focus styles
+  - WCAG-checked brand contrast
+  - screen-reader announcements when you copy a code
+  - support for reduced motion and light/dark mode
+
+## Adding a referral
+
+Add an object to [`src/referrals.js`](src/referrals.js). The file documents every field, and the build validates them, so a typo fails loudly instead of shipping a broken page. The minimum you need:
+
+```js
+{
+  slug: 'new-service',             // becomes /new-service/
+  name: 'New Service',
+  category: 'Banking',
+  tagline: 'One-line pitch shown on the card',
+  summary: 'One or two sentences about the service.',
+  about: 'A longer paragraph for the detail page.',
+  url: 'https://example.com/r/MYCODE', // the referral link
+  website: 'https://example.com',
+  code: 'MYCODE',                  // optional — omit if the link is all that is needed
+  brandColor: '#123456',
+  youGet: { headline: '£20 bonus', detail: 'How the new customer qualifies.' },
+  iGet: { headline: '£20 bonus', detail: 'What I receive and when.' },
+  steps: ['Open my link', 'Sign up', '…'],
+  terms: ['New customers only', '…'],
+  faqs: [{ q: 'Question?', a: 'Answer.' }],
+  lastChecked: '2026-12-23',       // keep this honest — it is shown on the page
+  keywords: ['optional', 'extra keywords'],
+  titleHook: 'Short Title Hook',   // optional; used if the headline makes the title too long
+}
+```
+
+Commit and push to `main`, and the site rebuilds and deploys itself.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm ci` | Install the one dev dependency (`@resvg/resvg-js`, which renders social images). |
+| `npm test` | Unit tests plus a full build smoke test (links, metadata, CSP hashes, sitemap, PWA). |
+| `npm run build` | Build to `dist/`. Set `SITE_URL` for canonical URLs (default `http://localhost:8080/`). |
+| `npm run serve` | Serve `dist/` the way GitHub Pages does, including the 404 page. |
+| `npm start` | Build, then serve. |
+
+To preview with the GitHub Pages sub-path locally, build and serve with the same `SITE_URL`:
+
+```sh
+SITE_URL=http://localhost:8080/IGAC/ npm start
+```
+
+## Deploying
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) tests, builds and deploys to GitHub Pages:
+- on every push to `main`
+- on manual dispatch
+- monthly, so the year in page titles stays current
+
+1. In **Settings → Pages**, set **Source** to **GitHub Actions** (once).
+2. Push to `main`.
+
+**Custom domain (recommended for SEO):** add the repository variables `SITE_URL` (e.g. `https://referrals.example.com/`) and `CNAME` (e.g. `referrals.example.com`) under **Settings → Secrets and variables → Actions → Variables**. Then point the domain's DNS at GitHub Pages.
+
+**Search engines:** crawlers only read `robots.txt` at the root of a domain, so on the default `thestephlab.github.io/IGAC/` URL, submit `…/IGAC/sitemap.xml` directly in Google Search Console and Bing Webmaster Tools. With a custom domain, `robots.txt` works as normal.
+
+## Project layout
+
+```
+src/
+  referrals.js        ← the data (edit this)
+  config.js           site name, author, theme, env handling
+  build.js            renders pages, images, sitemap, manifest, service worker
+  lib/                html escaping, SEO, URL, colour, minify, validation helpers
+  templates/          layout, page and component templates, social image SVGs
+  assets/             styles.css, client.js, sw.js (template)
+scripts/              build and local preview server
+test/                 node:test suites
+```
+
+## Disclosure
+
+Every link on the site is my personal referral link. Offers are set by each provider, change over time, and are always confirmed on the provider's own site before you sign up.
