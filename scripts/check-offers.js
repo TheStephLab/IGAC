@@ -107,12 +107,28 @@ const callModel = async (messages) => {
   for (let attempt = 1; attempt <= 4; attempt++) {
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { authorization: `Bearer ${API_KEY}`, 'content-type': 'application/json', accept: 'application/json' },
+      headers: {
+        authorization: `Bearer ${API_KEY}`,
+        'content-type': 'application/json',
+        accept: 'application/vnd.github+json',
+        'x-github-api-version': '2022-11-28',
+      },
       body: JSON.stringify({ model: MODEL, messages, temperature: 0, response_format: format }),
     });
     if (response.ok) {
-      const body = await response.json();
-      return parseModelReply(body.choices?.[0]?.message?.content);
+      const text = await response.text();
+      let body;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        throw new Error(`model API returned non-JSON (${response.status}, ${response.headers.get('content-type')}): ${text.slice(0, 200)}`);
+      }
+      const content = body.choices?.[0]?.message?.content;
+      try {
+        return parseModelReply(content);
+      } catch (error) {
+        throw new Error(`${error.message} — reply began: ${JSON.stringify(String(content).slice(0, 160))}`);
+      }
     }
     const detail = (await response.text()).slice(0, 300);
     if (response.status === 400 && format.type === 'json_schema' && /response_format|json_schema|schema/i.test(detail)) {
@@ -131,7 +147,7 @@ const callModel = async (messages) => {
 };
 
 const main = async () => {
-  const raw = readFileSync(DATA_FILE, 'utf8');
+  const raw = readFileSync(DATA_FILE, 'utf8').replace(/\r\n/g, '\n');
   const referrals = JSON.parse(raw);
   const today = new Date().toISOString().slice(0, 10);
   const selected = new Set(args.only ?? referrals.map((r) => r.slug));
@@ -193,7 +209,7 @@ const main = async () => {
     );
   }
 
-  if (API_KEY && outcomes.length && outcomes.every((o) => o.status === 'error')) {
+  if (API_KEY && outcomes.some((o) => o.status === 'error') && !outcomes.some((o) => o.youGet)) {
     throw new Error('Every model call failed — check the token, model name and the workflow\'s `models: read` permission.');
   }
 };
