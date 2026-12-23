@@ -43,6 +43,9 @@ export const findReferralProblems = (referrals) => {
       if (r[field] !== undefined) req(field, isNonEmptyString(r[field]), 'must be a non-empty string when set');
     }
 
+    if (r.sources !== undefined) {
+      req('sources', Array.isArray(r.sources) && r.sources.every(isHttpsUrl), 'must be a list of https URLs when set');
+    }
     for (const side of ['youGet', 'iGet']) {
       req(`${side}.headline`, isNonEmptyString(r[side]?.headline), 'is required');
       req(`${side}.detail`, isNonEmptyString(r[side]?.detail), 'is required');

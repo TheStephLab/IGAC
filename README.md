@@ -46,7 +46,7 @@ The ranking logic lives in [`src/lib/search.js`](src/lib/search.js) and is unit-
 
 ## Adding a referral
 
-Add an object to [`src/referrals.js`](src/referrals.js). The file documents every field, and the build validates them, so a typo fails loudly instead of shipping a broken page. The minimum you need:
+Add an object to [`src/data/referrals.json`](src/data/referrals.json). [`src/referrals.js`](src/referrals.js) documents every field, and the build validates them, so a typo fails loudly instead of shipping a broken page. The minimum you need (shown with comments; the real file is plain JSON):
 
 ```js
 {
@@ -68,10 +68,11 @@ Add an object to [`src/referrals.js`](src/referrals.js). The file documents ever
   lastChecked: '2026-12-23',       // keep this honest — it is shown on the page
   keywords: ['optional', 'extra keywords'], // also boosts on-site search
   titleHook: 'Short Title Hook',   // optional; used if the headline makes the title too long
+  sources: ['https://example.com/refer-a-friend'], // optional; official pages the daily offer check reads
 }
 ```
 
-Commit and push to `main`, and the site rebuilds and deploys itself.
+Open a pull request to `main`. When it merges, the site rebuilds and deploys itself.
 
 ### Logos
 
@@ -86,11 +87,12 @@ If a referral has no logo, the build warns and falls back to a lettered tile in 
 
 | Command | What it does |
 | --- | --- |
-| `npm ci` | Install the one dev dependency (`@resvg/resvg-js`, which renders social images). |
+| `npm ci` | Install the dev dependencies (`@resvg/resvg-js` renders social images; `playwright` is used only by the offer check). |
 | `npm test` | Unit tests plus a full build smoke test (links, metadata, CSP hashes, sitemap, PWA). |
 | `npm run build` | Build to `dist/`. Set `SITE_URL` for canonical URLs (default `http://localhost:8080/`). |
 | `npm run serve` | Serve `dist/` the way GitHub Pages does, including the 404 page. |
 | `npm start` | Build, then serve. |
+| `npm run check-offers -- --dry-run` | Run the daily offer check locally and print the report (see below). |
 
 To preview with the GitHub Pages sub-path locally, build and serve with the same `SITE_URL`:
 
@@ -112,18 +114,47 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
 
 **Search engines:** crawlers only read `robots.txt` at the root of a domain, so on the default `thestephlab.github.io/IGAC/` URL, submit `…/IGAC/sitemap.xml` directly in Google Search Console and Bing Webmaster Tools. With a custom domain, `robots.txt` works as normal.
 
+## Daily offer check
+
+[`.github/workflows/check-offers.yml`](.github/workflows/check-offers.yml) keeps **You get** and **I get** up to date without any manual approval:
+
+1. **Check** (daily at 06:17 UTC, no write access): [`scripts/check-offers.js`](scripts/check-offers.js) opens each offer's `sources` (or its referral link) in headless Chromium and keeps only the reward-related text. It then asks a model on [GitHub Models](https://docs.github.com/github-models) whether each side is confirmed, changed or not stated, and asks for rewritten text when something changed.
+2. **Guard**: [`src/lib/offer-check.js`](src/lib/offer-check.js) trusts nothing the model says. It applies an offer's edits only when:
+   - the model's evidence quotes appear word-for-word in the fetched pages
+   - every edited field is on a whitelist of text fields (never links, codes, slugs or colours)
+   - edits contain no HTML or links and stay a sensible length
+   - any new figure appears in the source
+   - the result still passes the build's validation
+
+   Edits apply all-or-nothing per offer. Confirmed offers get their `lastChecked` date refreshed once a week.
+3. **Publish**: when the data changed, a second job replaces only `src/data/referrals.json`, runs the tests and build, and opens a pull request with the report. It squash-merges the PR, deletes the branch and starts the Pages deploy.
+4. **Notify**: if any proposal was rejected, couldn't be verified, or an offer hasn't been confirmed for 60 days, a single issue labelled `offer-check` lists them. It closes itself once everything checks out.
+
+**Setup (once):**
+- In **Settings → Actions → General**, select **Allow GitHub Actions to create and approve pull requests**.
+- The `Protect Main` ruleset must not require approvals or status checks. Pull requests made with `GITHUB_TOKEN` can't trigger other workflows, so they never get CI.
+- Optionally, set the repository variable `OFFER_CHECK_MODEL` (default `openai/gpt-4.1-mini`). GitHub Models is free within its rate limits and uses the workflow's own token (`models: read`), so no secret is needed.
+
+**Day to day:**
+- Run it on demand from **Actions → Check offers → Run workflow**. You can name specific slugs or tick *dry run*.
+- Read the table in the run summary for every offer's result.
+- To pause it, disable the workflow.
+- Pushing changes to the checker on any branch other than `main` triggers a report-only trial run.
+- Some providers block automated browsers (Vinted currently shows a bot check). Those offers report *unknown* and stay as they are until you check them by hand or the 60-day reminder fires.
+
 ## Project layout
 
 ```
 src/
-  referrals.js        ← the data (edit this)
+  data/referrals.json ← the data (edit this; the offer check updates it too)
+  referrals.js        loads and documents the data
   config.js           site name, author, theme, env handling
   build.js            renders pages, images, sitemap, manifest, service worker
   lib/                html escaping, SEO, search, QR, URL, colour, minify, validation helpers
   templates/          layout, page and component templates, social image SVGs
   assets/             styles.css, client.js, sw.js (template)
   assets/logos/       one square brand icon per referral slug
-scripts/              build and local preview server
+scripts/              build, local preview server and the offer checker
 test/                 node:test suites
 ```
 
