@@ -1,0 +1,161 @@
+name: Check offers
+
+# Once a day, read every provider's own referral pages, compare them with the site using GitHub Copilot CLI, and
+# publish any vetted changes to "You get" / "I get" through an auto-merged pull request and a redeploy.
+# See "Daily offer check" in README.md.
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # 06:17 UTC daily (off the hour, when Actions is less busy)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Only check these slugs (space-separated, e.g. "gousto monzo")
+        required: false
+      dry_run:
+        description: Report only — don't open a pull request
+        type: boolean
+        default: false
+  push:
+    # Changes to the checker itself get a report-only trial run on their branch.
+    branches-ignore: [main]
+    paths:
+      - scripts/check-offers.js
+      - src/lib/offer-check.js
+      - .github/workflows/check-offers.yml
+
+permissions: {}
+
+concurrency:
+  group: check-offers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Reads untrusted web pages, so it gets no repository write access. Copilot runs with every tool disabled and is
+    # billed to the repository owner's Copilot plan through the built-in token (no secrets needed).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      copilot-requests: write
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      content_changed: ${{ steps.check.outputs.content_changed }}
+      attention: ${{ steps.check.outputs.attention }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm install --global @github/copilot@1
+      - name: Check offers
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OFFER_CHECK_MODEL: ${{ vars.OFFER_CHECK_MODEL || 'auto' }}
+          DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          out="$RUNNER_TEMP/offer-check"
+          mkdir -p "$out"
+          args=(--report "$out/report.md" --results "$out/results.json")
+          if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
+          for slug in $ONLY; do args+=(--only "$slug"); done
+          node scripts/check-offers.js "${args[@]}"
+          cp src/data/referrals.json "$out/referrals.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: offer-check
+          path: ${{ runner.temp }}/offer-check
+          retention-days: 14
+
+  publish:
+    needs: check
+    if: needs.check.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: offer-check
+          path: ${{ runner.temp }}/offer-check
+      - name: Apply and verify the update
+        run: |
+          cp "$RUNNER_TEMP/offer-check/referrals.json" src/data/referrals.json
+          changes="$(git status --porcelain)"
+          if [ "$changes" != " M src/data/referrals.json" ]; then
+            echo "::error::Refusing to publish unexpected changes: $changes"
+            exit 1
+          fi
+          npm test
+          npm run build
+      - name: Open and merge the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTENT_CHANGED: ${{ needs.check.outputs.content_changed }}
+        run: |
+          today="$(date -u +%F)"
+          branch="offers/update-$today"
+          if [ "$CONTENT_CHANGED" = true ]; then title="Update offer details ($today)"; else title="Confirm offer details ($today)"; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -am "$title"
+          git push --force origin "$branch"
+          pr="$(gh pr list --head "$branch" --state open --json number -q '.[0].number')"
+          if [ -z "$pr" ]; then
+            gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/offer-check/report.md"
+          fi
+          gh pr merge "$branch" --squash --delete-branch
+          # Merges made with GITHUB_TOKEN don't trigger other workflows, so start the deploy explicitly.
+          gh workflow run deploy.yml --ref main
+
+  notify:
+    # Keeps a single "offer-check" issue open while anything needs a human, and closes it once all is well.
+    needs: check
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: offer-check
+          path: ${{ runner.temp }}/offer-check
+      - name: Update the attention issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ATTENTION: ${{ needs.check.outputs.attention }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="$RUNNER_TEMP/offer-check/report.md"
+          printf '\n[Workflow run](%s)\n' "$RUN_URL" >> "$body"
+          issue="$(gh issue list --label offer-check --state open --json number -q '.[0].number')"
+          if [ "$ATTENTION" = true ]; then
+            gh label create offer-check --color FBCA04 --description 'Raised by the daily offer check' --force
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file "$body"
+            else
+              gh issue create --title 'Referral offers need attention' --label offer-check --body-file "$body"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All offers checked out on $(date -u +%F). $RUN_URL"
+          fi
