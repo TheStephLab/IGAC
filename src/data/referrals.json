@@ -64,17 +64,17 @@
     "slug": "gousto",
     "name": "Gousto",
     "category": "Food & recipe boxes",
-    "tagline": "Big discount on your first box, plus money off for 2 months",
+    "tagline": "65% off your first box, 40% off your second and 25% off boxes 3–8",
     "summary": "Recipe boxes with pre-measured ingredients and simple step-by-step recipes delivered to your door — plus ready-to-heat meals for busy nights.",
     "about": "Gousto is a UK recipe box service with a large weekly menu, including quick 20-minute meals, healthy options, family favourites and its Heat & Eat ready meals. Ingredients arrive pre-measured to reduce food waste, you choose how many recipes and portions you want each week, and you can skip a week or cancel for free at any time.",
     "url": "https://www.gousto.co.uk/raf/?promo_code=STEPH45479462",
     "website": "https://www.gousto.co.uk",
     "code": "STEPH45479462",
     "brandColor": "#e4002b",
-    "titleHook": "Big Discount + 2 Months Off",
+    "titleHook": "65% Off First Box + More Discounts",
     "youGet": {
-      "headline": "Big discount on your first box + money off for 2 months",
-      "detail": "My referral link unlocks a large percentage off your first box, plus further discounts on your boxes for your first two months. The exact percentages are shown on the page before you sign up."
+      "headline": "65% off your first box + discounts on boxes 2–8",
+      "detail": "My referral link gives you 65% off your first box, 40% off your second box and 25% off boxes 3–8."
     },
     "iGet": {
       "headline": "Gousto credit (around £20)",
@@ -99,7 +99,7 @@
       },
       {
         "q": "How much is the Gousto referral discount?",
-        "a": "Referral links give a large discount on your first box plus smaller discounts on your boxes for the first two months. Gousto changes the exact percentages from time to time, and the current offer is always shown before you pay."
+        "a": "Referral links give 65% off your first box, 40% off your second box and 25% off boxes 3–8."
       },
       {
         "q": "Can I cancel Gousto after my first box?",
@@ -184,15 +184,15 @@
     "slug": "monzo",
     "name": "Monzo",
     "category": "Banking",
-    "tagline": "A cash bonus for both of us when you open an account",
+    "tagline": "Get up to £50 when you sign up for Monzo",
     "summary": "A UK digital bank with a free current account, instant spending notifications, savings Pots and built-in budgeting tools. Eligible deposits are FSCS protected.",
     "about": "Monzo is a UK-licensed bank that runs entirely from an app. A personal current account is free to open and includes a contactless debit card, real-time notifications, Pots for setting money aside, bill splitting and spending insights. Paid plans add extras such as higher interest and travel insurance, but you do not need one to get the referral reward.",
     "url": "https://join.monzo.com/c/016y5944",
     "website": "https://monzo.com",
     "brandColor": "#ff4f40",
     "youGet": {
-      "headline": "A cash bonus — up to £20",
-      "detail": "Open a Monzo account through my invite link and complete the steps shown in the app to receive a cash reward. Monzo picks the amount at random (most often £5, sometimes more) and we both get the same amount."
+      "headline": "Cash bonus of up to £50",
+      "detail": "Sign up for Monzo and make your first card payment within 30 days to get up to £50. You must be a UK resident and cannot have had or previously applied for Monzo."
     },
     "iGet": {
       "headline": "The same cash bonus as you",
@@ -200,23 +200,23 @@
     },
     "steps": [
       "Open my Monzo invite link on your phone.",
-      "Download the Monzo app and sign up using the same details.",
-      "Verify your identity and complete any reward conditions shown in the app.",
+      "Download the Monzo app and sign up using the same phone number entered above.",
+      "Verify your identity and make your first card payment within 30 days.",
       "Your cash reward is paid straight into your new Monzo account."
     ],
     "terms": [
-      "For people new to Monzo who are 18+ and live in the UK.",
-      "You must sign up through the invite link for the referral to be tracked.",
-      "The reward amount is set by Monzo, is randomly selected and can change or be withdrawn at any time — check the invite page for the current offer."
+      "For UK residents who have not had or applied for Monzo before.",
+      "Sign up with the same phone number used to accept the invite.",
+      "You can get up to £50 after making your first card payment within 30 days."
     ],
     "faqs": [
       {
         "q": "How do I get the Monzo referral bonus?",
-        "a": "Sign up for a personal Monzo account using my invite link, then complete the steps shown in the app. Once you qualify, the cash reward is paid into your account."
+        "a": "Sign up for Monzo using my invite link, then make your first card payment within 30 days."
       },
       {
         "q": "How much is the Monzo referral bonus?",
-        "a": "It is a randomly selected amount — most people get £5, with a smaller chance of £10 or £20. Both you and the person who invited you get the same amount. Monzo can change the offer at any time."
+        "a": "You can get up to £50 after signing up and making your first card payment within 30 days."
       },
       {
         "q": "Is there a Monzo referral code?",
