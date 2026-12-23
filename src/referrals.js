@@ -407,4 +407,277 @@ export const referrals = [
     keywords: ['AirVPN referral link', 'AirVPN referral', 'AirVPN coupon', 'no-logs VPN', 'WireGuard VPN'],
     lastChecked: '2026-12-23',
   },
+  {
+    slug: 'airbnb',
+    name: 'Airbnb',
+    category: 'Hosting',
+    tagline: 'Start hosting your home — my link supports me at no cost to you',
+    summary:
+      'List your home on Airbnb and earn from guests, with step-by-step listing tools, pricing tips and AirCover protection for hosts.',
+    about:
+      'Airbnb is an online marketplace for short-term stays, experiences and services. As a host you create a listing for your home, set your own prices, availability and house rules, and Airbnb handles bookings, payments and messaging. Every host gets AirCover for Hosts, which includes damage protection and liability insurance. Listing is free; Airbnb takes a service fee from each booking.',
+    url: 'https://www.airbnb.co.uk/rp/stephp2808?s=67&unique_share_id=58a506e7-0876-4300-85f2-0ec959f1d533',
+    website: 'https://www.airbnb.co.uk',
+    brandColor: '#ff385c',
+    titleHook: 'Start Hosting Your Home',
+    youGet: {
+      headline: 'Airbnb’s standard host offer — no extra bonus',
+      detail:
+        'Airbnb’s host referral programme rewards the person who refers you, not the new host, so you list and earn exactly as you would without the link. Your fees and payouts are unaffected.',
+    },
+    iGet: {
+      headline: 'A cash reward from Airbnb after your first booking',
+      detail:
+        'I may earn a reward when you use my referral link to start hosting. Airbnb pays it after your first qualifying booking completes; the amount depends on where your listing is and is never deducted from your earnings.',
+    },
+    steps: [
+      'Open my Airbnb host referral link and select “Create your listing”.',
+      'Publish an entire home listing — for example a flat, house or cabin.',
+      'Accept and complete your first booking within 180 days of starting your listing.',
+      'That’s it — Airbnb pays the referral reward to me about 30 days later, at no cost to you.',
+    ],
+    terms: [
+      'For people publishing an Airbnb listing as an owner for the first time, in an eligible country.',
+      'The listing must be an entire home. Private rooms, shared rooms, hotel rooms, republished listings and listings connected through an API do not count.',
+      'Your first booking must be completed within 180 days of starting your listing through the link, and be worth at least US$100 (or the local equivalent) before taxes and fees.',
+      'Airbnb shows the person who referred you your listing’s progress — for example when it is published and when its first booking completes. If you’d rather not share that, list directly on Airbnb instead.',
+    ],
+    faqs: [
+      {
+        q: 'Do new hosts get a bonus from an Airbnb referral link?',
+        a: 'No. Airbnb’s host referral programme pays a reward to the person who refers you, not to the new host. You list and earn exactly as you would otherwise.',
+      },
+      {
+        q: 'How does the Airbnb host referral work?',
+        a: 'Open my referral link and create your listing from that page. Once you publish an entire home and complete your first qualifying booking within 180 days, Airbnb pays me a cash reward. It does not change your fees or payouts.',
+      },
+      {
+        q: 'Is there an Airbnb referral code for hosts?',
+        a: 'No code is needed. Airbnb tracks host referrals through the link, so open it and start your listing from there.',
+      },
+      {
+        q: 'Can I get a discount on an Airbnb stay through this link?',
+        a: 'No. This is a host referral link for people listing their home, not a guest discount for booking a stay.',
+      },
+    ],
+    keywords: ['Airbnb host referral', 'Airbnb referral link', 'become an Airbnb host', 'list my home on Airbnb', 'holiday let'],
+    lastChecked: '2026-12-23',
+  },
+  {
+    slug: 'aj-bell',
+    name: 'AJ Bell',
+    category: 'Investing',
+    tagline: 'A £100 Amazon gift card each when you invest £10,000',
+    summary:
+      'A UK investment platform for Stocks and shares ISAs, Lifetime ISAs, SIPP pensions and dealing accounts, with funds, shares, ETFs and ready-made portfolios.',
+    about:
+      'AJ Bell is a FTSE 250-listed UK investment platform regulated by the Financial Conduct Authority. You can hold funds, shares, investment trusts, ETFs and bonds in a Stocks and shares ISA, Lifetime ISA, SIPP (self-invested personal pension) or general Dealing account, or choose one of its ready-made portfolios. You can also transfer existing ISAs and pensions in. The value of investments can go down as well as up, so you may get back less than you invest.',
+    url: 'https://ajbell.mention-me.com/m/ol/kj9reyey-steph-pieri',
+    website: 'https://www.ajbell.co.uk',
+    brandColor: '#d50032',
+    titleHook: '£100 Amazon Gift Card',
+    youGet: {
+      headline: '£100 Amazon.co.uk gift card',
+      detail:
+        'Open an AJ Bell SIPP, ISA, Lifetime ISA or Dealing account through my link and add or transfer in a combined £10,000 or more within 120 days. You get a £100 Amazon.co.uk Gift Card by email.',
+    },
+    iGet: {
+      headline: '£100 Amazon.co.uk gift card',
+      detail: 'I get the same £100 Amazon.co.uk Gift Card once your accounts reach the £10,000 qualifying amount.',
+    },
+    steps: [
+      'Open my AJ Bell referral link and enter your name and email — use the same email you will use for your AJ Bell account.',
+      'Open a SIPP, Stocks and shares ISA, Lifetime ISA or Dealing account with AJ Bell.',
+      'Add money or transfer in a combined £10,000 or more within 120 days of applying.',
+      'Your £100 Amazon.co.uk Gift Card is emailed about 30 days after the full amount arrives.',
+    ],
+    terms: [
+      'For people who are not already AJ Bell customers. If more than one person refers you, the first referral counts.',
+      'You need £10,000 or more across your new accounts within 120 days of applying, and it must still be there when the gift card is sent. Lump sums and transfers both count.',
+      'If you withdraw or transfer out more than 75% of the value within 12 months, AJ Bell may claim back the reward’s value.',
+      'Capital at risk: the value of investments can go down as well as up and you may get back less than you put in. This page is not financial advice.',
+    ],
+    faqs: [
+      {
+        q: 'How does the AJ Bell refer-a-friend offer work?',
+        a: 'Open my referral link, enter your details, then open an AJ Bell SIPP, ISA, Lifetime ISA or Dealing account. Add or transfer in a combined £10,000 or more within 120 days and we each get a £100 Amazon.co.uk Gift Card.',
+      },
+      {
+        q: 'Do ISA or pension transfers count towards the £10,000?',
+        a: 'Yes. Transfers from other providers count, as do lump sums. You can split the £10,000 across more than one new AJ Bell account.',
+      },
+      {
+        q: 'When will I get my AJ Bell gift card?',
+        a: 'AJ Bell emails it about 30 days after the full £10,000 arrives, as long as your balance is still at least £10,000 on the day it is sent.',
+      },
+      {
+        q: 'Is there an AJ Bell referral code?',
+        a: 'No code is needed. The offer is run by Mention Me and tracked through the referral link and your email address, so use the same email for your AJ Bell account.',
+      },
+    ],
+    keywords: ['AJ Bell refer a friend', 'AJ Bell referral', 'AJ Bell £100 Amazon voucher', 'stocks and shares ISA offer', 'SIPP transfer offer'],
+    lastChecked: '2026-12-23',
+  },
+  {
+    slug: 'lloyds-bank',
+    name: 'Lloyds Bank',
+    category: 'Banking',
+    tagline: '£30 cash each when you open your first Lloyds current account',
+    summary:
+      'A UK high-street bank with a highly rated mobile app, contactless cards, branches nationwide and FSCS protection for eligible deposits.',
+    about:
+      'Lloyds Bank is one of the UK’s largest high-street banks. Its personal current accounts come with a contactless debit card, a mobile app with spending insights and card controls, Save the Change, and access to branches across the country. Eligible deposits are protected by the Financial Services Compensation Scheme (FSCS). Overdrafts are available subject to approval.',
+    url: 'https://apply.lloydsbank.co.uk/pca/onboard/lloyds/index-app.html?from=ob&channel=referrals&journeyType=raf&referralToken=Jsom+9JLVE2mDMi6xwjKU8oSxThACArRs+C5m1OE/3E=',
+    website: 'https://www.lloydsbank.com',
+    brandColor: '#11b67a',
+    youGet: {
+      headline: '£30 cash',
+      detail:
+        'Download the Lloyds app through my link and open your first Lloyds current account. Lloyds pays £30 into your new account within 35 days.',
+    },
+    iGet: {
+      headline: '£30 cash',
+      detail: 'I also get £30 from Lloyds once your new account is open.',
+    },
+    steps: [
+      'Open my Lloyds referral link on your phone.',
+      'Download the Lloyds app from the link and apply for a personal current account.',
+      'Keep your sole account open — your £30 is paid in within 35 days.',
+      'Switching from another bank? You may also qualify for a separate Lloyds switching offer.',
+    ],
+    terms: [
+      'For people new to Lloyds — no current account, savings account, credit card, loan or mortgage, and not an additional cardholder.',
+      'You must open a sole current account. Under 19, Smart Start, Student, Money Smart and Expresscash accounts do not qualify.',
+      'Lloyds referral links expire 14 days after they are created. I refresh mine regularly, but an account opened through an expired link does not earn a reward.',
+      'Overdrafts are subject to approval. Lloyds can change or withdraw the offer at any time.',
+    ],
+    faqs: [
+      {
+        q: 'How much is the Lloyds refer-a-friend bonus?',
+        a: '£30 for you and £30 for the person who referred you, paid as cash within 35 days of your account being opened.',
+      },
+      {
+        q: 'Can I get the Lloyds referral bonus and a switching offer?',
+        a: 'Yes. Lloyds says the refer-a-friend reward can be paid alongside a switching offer, so you could be paid twice if you qualify for both.',
+      },
+      {
+        q: 'Is there a Lloyds referral code?',
+        a: 'No code is needed. The referral is tracked through the link, which takes you to download the Lloyds app and apply. Open it before you apply.',
+      },
+      {
+        q: 'Why does my Lloyds referral link say it has expired?',
+        a: 'Lloyds referral links only last 14 days. If my link has expired, you can still open an account but the £30 will not be paid — let me know and I will update it.',
+      },
+    ],
+    keywords: ['Lloyds refer a friend', 'Lloyds Bank referral', 'Lloyds £30 bonus', 'bank account sign up bonus', 'current account offer'],
+    lastChecked: '2026-12-23',
+  },
+  {
+    slug: 'topcashback',
+    name: 'TopCashback',
+    category: 'Cashback',
+    tagline: 'A £10 sign-up bonus on top of your cashback',
+    summary:
+      'The UK cashback site that pays you back when you shop online, book travel or switch providers through it — at thousands of retailers.',
+    about:
+      'TopCashback is a free UK cashback website. Click through to a retailer from TopCashback before you buy, and the commission the retailer pays for the sale is passed back to you as cashback. It covers thousands of shops, travel sites, broadband and insurance providers. Once your cashback is approved by the retailer, you can withdraw it to your bank account or exchange it for gift cards. Plus membership adds a cashback bonus for a small annual fee.',
+    url: 'https://www.topcashback.co.uk/ref/member1295284421137',
+    website: 'https://www.topcashback.co.uk',
+    brandColor: '#d6165a',
+    youGet: {
+      headline: '£10 sign-up bonus',
+      detail:
+        'Join TopCashback through my link and earn your first £10 of cashback within 180 days. TopCashback then adds a £10 sign-up bonus to your account. This bonus is for new members joining by 31 January 2027.',
+    },
+    iGet: {
+      headline: 'Up to £25 cashback',
+      detail: 'TopCashback pays me a referral bonus of up to £25 once your first £10 of cashback is approved.',
+    },
+    steps: [
+      'Open my TopCashback referral link and create your free account.',
+      'Confirm your email address to activate your account.',
+      'Shop as usual, starting each purchase from TopCashback, until you have earned £10 of cashback within 180 days.',
+      'Once that cashback is approved, your £10 sign-up bonus is added and you can withdraw it.',
+    ],
+    terms: [
+      'For new TopCashback members only, who join through a referral link.',
+      'Cashback from some brands, bonus promotions and new member deals does not count towards the £10 threshold.',
+      'The sign-up bonus amount and dates are set by TopCashback and can change; the offer shown when you join is the one that applies.',
+      'One account per person. Bonuses are withdrawn by bank transfer.',
+    ],
+    faqs: [
+      {
+        q: 'How do I get the TopCashback sign-up bonus?',
+        a: 'Join through my referral link, then earn £10 of eligible cashback within 180 days. Once the retailer approves your cashback, TopCashback adds the £10 sign-up bonus to your account.',
+      },
+      {
+        q: 'Is TopCashback free?',
+        a: 'Yes. A Classic membership is free. Plus membership costs a small annual fee and adds a bonus on your cashback, but you do not need it to get the sign-up bonus.',
+      },
+      {
+        q: 'Is there a TopCashback referral code?',
+        a: 'No code is needed. TopCashback tracks referrals through the link, so open it and sign up on the same visit.',
+      },
+      {
+        q: 'How long does TopCashback cashback take?',
+        a: 'Cashback first shows as pending, then becomes payable once the retailer confirms the purchase. This often takes a few weeks, and longer for travel bookings.',
+      },
+    ],
+    keywords: ['TopCashback referral', 'TopCashback sign up bonus', 'TopCashback refer a friend', 'cashback site UK'],
+    lastChecked: '2026-12-23',
+  },
+  {
+    slug: 'quidco',
+    name: 'Quidco',
+    category: 'Cashback',
+    tagline: 'A £10 bonus for you when you start earning cashback',
+    summary:
+      'A UK cashback site that pays you back when you shop online, compare insurance or buy gift cards through it — at thousands of retailers.',
+    about:
+      'Quidco is a free UK cashback website and app. Start your purchase from Quidco and the retailer’s commission is passed back to you as cashback. It covers thousands of shops, holidays and utilities, plus Quidco Compare for insurance, energy and broadband, and discounted gift cards. Once cashback is confirmed you can withdraw it to your bank account or PayPal, or boost it as a gift card. Quidco Premium adds higher rates for £1 in any month you earn cashback.',
+    url: 'https://quidco.com/raf/3890309/',
+    website: 'https://www.quidco.com',
+    brandColor: '#186ebc',
+    youGet: {
+      headline: '£10 referral bonus',
+      detail:
+        'Join Quidco through my link and, once you have earned £5 of confirmed cashback, Quidco adds a £10 referral bonus to your account.',
+    },
+    iGet: {
+      headline: 'Up to £25 referral bonus',
+      detail: 'Quidco pays me a referral bonus of up to £25 at the same time as yours, once your first £5 of cashback is confirmed.',
+    },
+    steps: [
+      'Open my Quidco referral link and join for free.',
+      'Start each purchase from Quidco — on the website, the app or the browser extension.',
+      'Earn £5 of confirmed cashback; it can be spread across several purchases.',
+      'Your £10 referral bonus is added to your Quidco account as soon as that cashback is confirmed.',
+    ],
+    terms: [
+      'For new Quidco members who sign up through a referral link.',
+      'Cashback from gift cards, bonus cashback promotions and no-spend offers (such as free SIMs, surveys or insurance quotes) does not count towards the £5.',
+      'The bonus amount can change; you get the amount shown when you sign up.',
+      'One account per person. Quidco can withhold a bonus for referrals that break its terms.',
+    ],
+    faqs: [
+      {
+        q: 'How do I get the Quidco referral bonus?',
+        a: 'Join Quidco through my referral link, then earn £5 of confirmed cashback from your own purchases. Quidco then adds your £10 referral bonus to your account.',
+      },
+      {
+        q: 'Does the £5 of cashback have to come from one purchase?',
+        a: 'No. Your £5 of confirmed cashback can be spread across several eligible purchases.',
+      },
+      {
+        q: 'Is there a Quidco referral code?',
+        a: 'No code is needed. Quidco tracks referrals through the link, so you must sign up through it to qualify.',
+      },
+      {
+        q: 'Is Quidco free to use?',
+        a: 'Yes. A Basic account is free. Quidco Premium costs £1 in any month you earn cashback and adds higher rates, but you do not need it for the referral bonus.',
+      },
+    ],
+    keywords: ['Quidco referral', 'Quidco refer a friend', 'Quidco sign up bonus', 'cashback site UK'],
+    lastChecked: '2026-12-23',
+  },
 ];

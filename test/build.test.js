@@ -4,18 +4,20 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { Resvg } from '@resvg/resvg-js';
+import jsQR from 'jsqr';
 import { build } from '../src/build.js';
 import { scoreSearch } from '../src/lib/search.js';
 import { cspHash } from '../src/lib/seo.js';
 import { referrals } from '../src/referrals.js';
-import { DESCRIPTION_MAX, TITLE_MAX } from '../src/templates/pages.js';
+import { DESCRIPTION_MAX, PRIVACY_UPDATED, TITLE_MAX } from '../src/templates/pages.js';
 
 const SITE_URL = 'https://thestephlab.github.io/IGAC/';
 const BASE = '/IGAC/';
 
 let outDir;
 let files;
-const pagePaths = ['index.html', ...referrals.map((r) => `${r.slug}/index.html`), '404.html'];
+const pagePaths = ['index.html', ...referrals.map((r) => `${r.slug}/index.html`), 'privacy/index.html', '404.html'];
 const page = (name) => files.get(name);
 const fileForHref = (href) => {
   const clean = href.split('#')[0];
@@ -99,6 +101,7 @@ describe('build output', () => {
       const json = page(name).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1];
       const data = JSON.parse(json);
       assert.equal(data['@context'], 'https://schema.org');
+      if (name === 'privacy/index.html') continue;
       assert.ok(data['@graph'].some((node) => [node['@type']].flat().includes('FAQPage')), `${name} FAQPage`);
     }
   });
@@ -122,6 +125,7 @@ describe('build output', () => {
     const xml = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
     assert.ok(xml.includes(`<loc>${SITE_URL}</loc>`));
     for (const r of referrals) assert.ok(xml.includes(`<loc>${SITE_URL}${r.slug}/</loc><lastmod>${r.lastChecked}</lastmod>`));
+    assert.ok(xml.includes(`<loc>${SITE_URL}privacy/</loc><lastmod>${PRIVACY_UPDATED}</lastmod>`));
     assert.ok(!xml.includes('404'));
   });
 
@@ -161,6 +165,30 @@ describe('build output', () => {
     }
   });
 
+  it('puts a scannable, logo-badged QR code for the referral link on every offer page', () => {
+    for (const r of referrals) {
+      const svg = page(`${r.slug}/index.html`).match(/<figure class="qr">(<svg[^>]*role="img"[^>]*>.*?<\/svg>)/s)?.[1];
+      assert.ok(svg, `${r.slug} QR code`);
+      assert.match(svg, new RegExp(`aria-label="QR code for the ${r.name} referral link"`));
+      const logoHref = svg.match(/<image href="([^"]+)"/)[1];
+      assert.ok(existsSync(fileForHref(logoHref)), `${r.slug} QR logo exists`);
+      const logo = logoHref.slice(BASE.length);
+      const mime = logo.endsWith('.png') ? 'image/png' : logo.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
+      // resvg can't fetch site URLs, so inline the shipped logo to scan exactly what visitors see.
+      const scannable = svg.replace(logoHref, `data:${mime};base64,${files.get(logo).toString('base64')}`);
+      const image = new Resvg(scannable, { fitTo: { mode: 'width', value: 320 } }).render();
+      const decoded = jsQR(new Uint8ClampedArray(image.pixels), image.width, image.height);
+      assert.equal(decoded?.data, r.url, `${r.slug} QR decodes to the referral URL`);
+    }
+  });
+
+  it('links a privacy & cookie policy from every page footer', () => {
+    for (const name of pagePaths) assert.ok(page(name).includes(`<a href="${BASE}privacy/">Privacy &amp; cookies</a>`), name);
+    const privacy = page('privacy/index.html');
+    assert.match(privacy, /<h1>Privacy &amp; cookies<\/h1>/);
+    for (const r of referrals) assert.ok(privacy.includes(`href="${r.website}"`), `${r.slug} provider listed`);
+  });
+
   it('writes a CNAME only when a custom domain is configured', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'igac-cname-'));
     try {
@@ -195,11 +223,14 @@ describe('search', () => {
     assert.equal(find('vpn')[0], 'AirVPN');
     assert.equal(find('sell my car')[0], 'Motorway');
     assert.equal(find('dog food')[0], 'Butternut Box');
-    assert.equal(find('bank')[0], 'Monzo');
+    assert.deepEqual(find('bank').slice(0, 2).sort(), ['Lloyds Bank', 'Monzo']);
     assert.equal(find('electricity')[0], 'Octopus Energy');
     assert.equal(find('clothes')[0], 'Vinted');
     assert.equal(find('recipe')[0], 'Gousto');
     assert.equal(find('STEPH45479462')[0], 'Gousto');
+    assert.equal(find('isa')[0], 'AJ Bell');
+    assert.equal(find('host my home')[0], 'Airbnb');
+    assert.deepEqual(find('cashback').slice(0, 2).sort(), ['Quidco', 'TopCashback']);
     assert.ok(find('£50').includes('Octopus Energy') && find('£50').includes('Motorway'));
     assert.equal(find('referral code').length, referrals.length);
     assert.deepEqual(find('xylophone'), []);
