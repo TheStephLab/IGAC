@@ -680,4 +680,59 @@ export const referrals = [
     keywords: ['Quidco referral', 'Quidco refer a friend', 'Quidco sign up bonus', 'cashback site UK'],
     lastChecked: '2026-12-23',
   },
+  {
+    slug: 'fusion-fibre',
+    name: 'Fusion Fibre Group',
+    category: 'Broadband',
+    tagline: '£40 cash for you when you switch to full-fibre broadband',
+    titleHook: '£40 cash reward',
+    summary:
+      'A UK full-fibre broadband provider with symmetric speeds up to 900 Mbps, free installation and a free router on every package.',
+    about:
+      'Fusion Fibre Group is a UK internet service provider selling full-fibre (FTTP) broadband over its own and partner networks. Packages run from about 115 Mbps up to 900 Mbps, with the same upload and download speeds, and every package includes a free router, free installation and no activation fee. Switching uses One Touch Switch, so Fusion Fibre arranges the move from your old provider. Installations usually take one to three hours. Its refer-a-friend programme is run by Aklamio, which tracks referrals and pays cash rewards.',
+    url: 'https://aklam.io/yNNxRHl4',
+    website: 'https://www.fusionfibregroup.co.uk',
+    brandColor: '#fa0a4b',
+    youGet: {
+      headline: '£40 cash reward',
+      detail:
+        'Order Fusion Fibre broadband through my link and you get a £40 cash reward once you are installed and have paid your first bill. Aklamio pays the reward, and you track it in your free Aklamio account.',
+    },
+    iGet: {
+      headline: '£40 cash reward',
+      detail: 'I get £40 too, paid at the same time as yours once you are installed and your first bill is paid.',
+    },
+    steps: [
+      'Open my Fusion Fibre referral link.',
+      'Enter your email address so Aklamio can link your order to my referral.',
+      'Order online with the postcode checker, or by phone, quoting the reward code shown on the referral page.',
+      'Get installed and pay your first bill; your £40 reward is then paid out through Aklamio.',
+    ],
+    terms: [
+      'For new Fusion Fibre Group customers ordering through a referral link, at an address Fusion Fibre can connect.',
+      'The reward is paid once you are installed and have paid your first bill, and only if your account is not in arrears.',
+      'Rewards are paid through Aklamio, Fusion Fibre’s referral partner, under its conditions of participation.',
+      'The reward amount can change; you get the amount shown when you order.',
+    ],
+    faqs: [
+      {
+        q: 'How much is the Fusion Fibre referral reward?',
+        a: 'You and I each get a £40 cash reward when you switch to Fusion Fibre Group through my referral link.',
+      },
+      {
+        q: 'When do I get my Fusion Fibre referral reward?',
+        a: 'Once your broadband is installed and your first bill is paid. You can follow its progress in your Aklamio referral account.',
+      },
+      {
+        q: 'Who is Aklamio?',
+        a: 'Aklamio is the company that runs Fusion Fibre Group’s referral programme. It links your order to my referral and pays out the cash rewards.',
+      },
+      {
+        q: 'Can I order Fusion Fibre by phone and still get the reward?',
+        a: 'Yes. Open my referral link first, then call the number on the referral page and quote the reward code shown there.',
+      },
+    ],
+    keywords: ['Fusion Fibre referral', 'Fusion Fibre Group refer a friend', 'Fusion Fibre reward code', 'full fibre broadband UK'],
+    lastChecked: '2026-12-23',
+  },
 ];
