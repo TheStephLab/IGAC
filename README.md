@@ -130,3 +130,7 @@ test/                 node:test suites
 ## Disclosure
 
 Every link on the site is my personal referral link. Offers are set by each provider, change over time, and are always confirmed on the provider's own site before you sign up.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). To cut a release, move the `Unreleased` entries under a new version heading, bump `version` in `package.json`, then tag and publish it (for example `gh release create v1.1.0`) with notes linking back to the changelog.
