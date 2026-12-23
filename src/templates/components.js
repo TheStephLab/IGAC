@@ -47,8 +47,17 @@ export const searchEmpty = () => html`<div class="empty" data-search-empty hidde
 export const searchNavLink = (basePath) =>
   html`<a class="nav-search" href="${sitePath(basePath, '#search')}" data-enhance hidden>${SEARCH_ICON}<span>Search</span></a>`;
 
-export const monogram = (referral, size = '') =>
-  html`<span class="mono ${size}" aria-hidden="true">${initials(referral.name)}</span>`;
+/**
+ * The brand's logo tile, or a lettered fallback until a logo is added to src/assets/logos/.
+ * Decorative (alt="") because the brand name is always next to it.
+ */
+export const brandMark = (referral, basePath, { large = false } = {}) => {
+  const size = large ? 72 : 48;
+  const cls = `mono${large ? ' mono-lg' : ''}`;
+  return referral.logo
+    ? html`<img class="${cls} logo" src="${sitePath(basePath, referral.logo)}" alt="" width="${size}" height="${size}" decoding="async"${large ? '' : raw(' loading="lazy"')}>`
+    : html`<span class="${cls}" aria-hidden="true">${initials(referral.name)}</span>`;
+};
 
 /** Primary call-to-action. rel="sponsored" tells search engines this is an incentivised link. */
 export const offerButton = (referral, { large = false } = {}) =>
@@ -69,7 +78,7 @@ export const card = (referral, basePath, { searchable = false } = {}) => {
   const detailHref = sitePath(basePath, `${referral.slug}/`);
   return html`<li${searchable && html` data-name="${referral.name}" data-terms="${searchTerms(referral)}"`}>
 <article class="card ${brandClass(referral)}">
-<div class="card-head">${monogram(referral)}<div><h3><a href="${detailHref}">${referral.name}</a></h3><p class="cat">${referral.category}</p></div></div>
+<div class="card-head">${brandMark(referral, basePath)}<div><h3><a href="${detailHref}">${referral.name}</a></h3><p class="cat">${referral.category}</p></div></div>
 <p class="summary">${referral.tagline}</p>
 ${rewardSplit(referral)}
 ${codeChip(referral)}

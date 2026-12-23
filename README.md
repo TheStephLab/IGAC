@@ -69,6 +69,15 @@ Add an object to [`src/referrals.js`](src/referrals.js). The file documents ever
 
 Commit and push to `main`, and the site rebuilds and deploys itself.
 
+### Logos
+
+Put the brand's square app icon at `src/assets/logos/<slug>.png` (or `.jpg` / `.svg`). Ideally use the brand's own `apple-touch-icon` at 144–180 px and under about 8 kB. The build:
+- copies the icon to `/logos/` and precaches it for offline use
+- shows it on the card, the detail page and the Open Graph image
+- lists it as the brand's `logo` in JSON-LD
+
+If a referral has no logo, the build warns and falls back to a lettered tile in `brandColor`. Pick `brandColor` from the logo so the page tint matches the brand. Logos are trademarks of their owners and are shown only to identify each service.
+
 ## Scripts
 
 | Command | What it does |
@@ -109,6 +118,7 @@ src/
   lib/                html escaping, SEO, search, URL, colour, minify, validation helpers
   templates/          layout, page and component templates, social image SVGs
   assets/             styles.css, client.js, sw.js (template)
+  assets/logos/       one square brand icon per referral slug
 scripts/              build and local preview server
 test/                 node:test suites
 ```

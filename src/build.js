@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
@@ -17,8 +17,26 @@ import { layout } from './templates/layout.js';
 import { homePage, notFoundPage, referralPage } from './templates/pages.js';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
+const LOGO_DIR = path.join(SRC, 'assets/logos');
+const LOGO_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const CACHE_PREFIX = 'igac-';
 const SEARCH_LIB_MARKER = '/* @search-lib';
+
+/** Square brand logos live at src/assets/logos/<slug>.(png|jpg|svg); referrals without one fall back to initials. */
+const loadLogos = async (referrals) => {
+  const entries = await readdir(LOGO_DIR).catch(() => []);
+  const logos = new Map();
+  for (const r of referrals) {
+    const file = entries.find((f) => path.parse(f).name === r.slug && LOGO_TYPES[path.extname(f).toLowerCase()]);
+    if (!file) {
+      console.warn(`No logo for "${r.slug}" in src/assets/logos/ – using initials.`);
+      continue;
+    }
+    const data = await readFile(path.join(LOGO_DIR, file));
+    logos.set(r.slug, { path: `logos/${file}`, data, type: LOGO_TYPES[path.extname(file).toLowerCase()] });
+  }
+  return logos;
+};
 
 const renderPng = (svg, width) =>
   new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: true } }).render().asPng();
@@ -91,11 +109,14 @@ const llmsTxt = (config, referrals) =>
  * Builds the static site into `outDir`.
  * @returns {Promise<{ config: any, files: Map<string, Buffer | string> }>}
  */
-export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = process.env, referrals = defaultReferrals } = {}) => {
+export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = process.env, referrals: input = defaultReferrals } = {}) => {
   const config = getConfig(env);
-  assertValidReferrals(referrals);
+  assertValidReferrals(input);
+  const logos = await loadLogos(input);
+  const referrals = input.map((r) => (logos.has(r.slug) ? { ...r, logo: logos.get(r.slug).path } : r));
   const assets = await buildAssets(config, referrals);
   const files = new Map();
+  for (const logo of logos.values()) files.set(logo.path, logo.data);
 
   const pages = [homePage(config, referrals), ...referrals.map((r) => referralPage(config, r, referrals)), notFoundPage(config, referrals)];
   for (const page of pages) {
@@ -104,6 +125,7 @@ export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = proce
 
   for (const page of pages.filter((p) => p.og)) {
     const r = page.og.referral;
+    const logo = r && logos.get(r.slug);
     const svg = ogImageSvg({
       kicker: page.og.kicker,
       title: page.og.title,
@@ -111,6 +133,7 @@ export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = proce
       brand: r?.brandColor ?? config.theme.accent,
       onBrand: r ? readableTextColor(r.brandColor) : '#ffffff',
       badge: r ? initials(r.name) : '',
+      logo: logo && `data:${logo.type};base64,${logo.data.toString('base64')}`,
       siteName: config.name,
     });
     files.set(page.ogImage, renderPng(svg, 1200));
@@ -136,6 +159,7 @@ export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = proce
   const precache = [
     ...pages.map((p) => sitePath(config.basePath, p.path)),
     ...['favicon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'manifest.webmanifest'].map((f) => sitePath(config.basePath, f)),
+    ...[...logos.values()].map((l) => sitePath(config.basePath, l.path)),
   ];
   const swTemplate = await readFile(path.join(SRC, 'assets/sw.js'), 'utf8');
   files.set(

@@ -135,6 +135,32 @@ describe('build output', () => {
     for (const href of precache) assert.ok(existsSync(fileForHref(href)), `precache ${href}`);
   });
 
+  it('shows each brand logo on its page, its home card and in its JSON-LD, and precaches it', async () => {
+    const sw = await readFile(path.join(outDir, 'sw.js'), 'utf8');
+    for (const r of referrals) {
+      const tag = new RegExp(`<img class="mono( mono-lg)? logo" src="(${BASE}logos/${r.slug}\\.(?:png|jpg|svg))" alt="" width="(\\d+)" height="\\3"`);
+      const hero = page(`${r.slug}/index.html`).match(tag);
+      assert.ok(hero?.[1] && hero[3] === '72', `${r.slug} hero logo`);
+      assert.ok(existsSync(fileForHref(hero[2])), `${hero[2]} exists`);
+      assert.ok(page('index.html').match(tag)?.[2] === hero[2], `${r.slug} home card logo`);
+      assert.ok(page(`${r.slug}/index.html`).includes(`"logo":"${SITE_URL}logos/${r.slug}.`), `${r.slug} JSON-LD logo`);
+      assert.ok(sw.includes(`"${hero[2]}"`), `${r.slug} logo precached`);
+    }
+    assert.ok(!page('index.html').includes('<span class="mono'), 'no initials fallback when every logo exists');
+  });
+
+  it('falls back to initials for a referral without a logo', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'igac-nologo-'));
+    try {
+      const custom = [{ ...referrals[0], slug: 'acme-widgets', name: 'Acme Widgets' }];
+      const { files: out } = await build({ outDir: dir, env: { SITE_URL }, referrals: custom });
+      assert.ok(out.get('acme-widgets/index.html').includes('<span class="mono mono-lg" aria-hidden="true">AW</span>'));
+      assert.ok(![...out.keys()].some((f) => f.startsWith('logos/')));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('writes a CNAME only when a custom domain is configured', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'igac-cname-'));
     try {

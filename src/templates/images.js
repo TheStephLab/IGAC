@@ -36,13 +36,16 @@ const textLines = (lines, { x, y, size, lineHeight, fill, weight = 400 }) =>
     )
     .join('');
 
-/** 1200×630 Open Graph card rendered to PNG at build time. */
-export const ogImageSvg = ({ kicker, title, subtitle, brand, onBrand, badge, siteName }) => {
+/** 1200×630 Open Graph card rendered to PNG at build time. `logo` is a data: URI shown in place of the badge initials. */
+export const ogImageSvg = ({ kicker, title, subtitle, brand, onBrand, badge, logo, siteName }) => {
   const titleLines = wrapText(title, 28, 2);
   const subtitleLines = wrapText(subtitle, 52, 2);
   const titleY = 330;
   const subtitleY = titleY + (titleLines.length - 1) * 74 + 70;
-  const badgeSvg = badge
+  const badgeSvg = logo
+    ? `<clipPath id="badge"><rect x="80" y="80" width="128" height="128" rx="32"/></clipPath>` +
+      `<image x="80" y="80" width="128" height="128" href="${logo}" clip-path="url(#badge)" preserveAspectRatio="xMidYMid slice"/>`
+    : badge
     ? `<rect x="80" y="80" width="128" height="128" rx="32" fill="${brand}"/>` +
       `<text x="144" y="166" text-anchor="middle" font-family="${FONT}" font-size="60" font-weight="800" fill="${onBrand}">${escapeHtml(badge)}</text>`
     : `<g transform="translate(80 80) scale(2)">${markSvg({ bg: brand }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;

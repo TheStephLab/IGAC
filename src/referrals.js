@@ -35,7 +35,7 @@ export const referrals = [
     url: 'https://butternutbox.com/Stephan22',
     website: 'https://butternutbox.com',
     code: 'Stephan22',
-    brandColor: '#b4232c',
+    brandColor: '#ffd54d',
     youGet: {
       headline: 'Discount on your first box',
       detail:

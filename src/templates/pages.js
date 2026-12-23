@@ -3,11 +3,11 @@ import { firstThatFits, fitSentences } from '../lib/seo.js';
 import { absoluteUrl, sitePath } from '../lib/url.js';
 import {
   brandClass,
+  brandMark,
   card,
   codeChip,
   faqList,
   formatDate,
-  monogram,
   offerButton,
   rewardSplit,
   searchBox,
@@ -235,7 +235,7 @@ export const referralPage = (config, referral, referrals) => {
 </div>
 <article class="narrow ${brandClass(referral)}">
 <header class="detail-hero">
-${monogram(referral, 'mono-lg')}
+${brandMark(referral, basePath, { large: true })}
 <p class="cat">${referral.category}</p>
 <h1>${referral.name} referral ${kind}${referral.code && html`: <code>${referral.code}</code>`}</h1>
 <p class="lede">${referral.tagline}. ${referral.summary}</p>
@@ -311,7 +311,13 @@ ${faqList(referral.faqs)}
             { '@type': 'ListItem', position: 2, name: referral.name, item: url },
           ],
         },
-        { '@type': 'Organization', '@id': `${url}#brand`, name: referral.name, url: referral.website },
+        {
+          '@type': 'Organization',
+          '@id': `${url}#brand`,
+          name: referral.name,
+          url: referral.website,
+          logo: referral.logo && absoluteUrl(siteUrl, referral.logo),
+        },
         {
           '@type': 'HowTo',
           name: `How to claim the ${referral.name} referral offer`,
