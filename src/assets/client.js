@@ -24,6 +24,98 @@
   };
 
   for (const button of document.querySelectorAll('button[data-copy]')) button.hidden = false;
+  for (const element of document.querySelectorAll('[data-enhance]')) element.hidden = false;
+
+  /* @search-lib — build.js inlines normaliseSearch, isNearMatch and scoreSearch from src/lib/search.js here. */
+
+  const searchBox = document.querySelector('[data-search-list]');
+  const list = searchBox && document.getElementById(searchBox.dataset.searchList);
+  const input = searchBox?.querySelector('input[type="search"]');
+  if (list && input) {
+    const items = [...list.children];
+    const count = document.querySelector('[data-search-count]');
+    const allText = count?.textContent;
+    const empty = document.querySelector('[data-search-empty]');
+    const offers = (n) => `${n} offer${n === 1 ? '' : 's'}`;
+    let announceTimer;
+
+    const run = ({ syncUrl = true, announceNow = false } = {}) => {
+      const query = input.value.trim();
+      const ranked = items
+        .map((item, index) => ({ item, index, score: scoreSearch(query, item.dataset.name, item.dataset.terms) }))
+        .sort((a, b) => b.score - a.score || a.index - b.index);
+      let shown = 0;
+      for (const { item, score } of ranked) {
+        item.hidden = score === 0;
+        if (score > 0) shown++;
+      }
+      list.append(...ranked.map((r) => r.item));
+      if (count) count.textContent = query ? `${shown} of ${offers(items.length)}` : allText;
+      if (empty) {
+        empty.hidden = shown > 0;
+        empty.querySelector('[data-search-term]').textContent = query;
+      }
+      if (syncUrl) {
+        const url = new URL(location.href);
+        if (query) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        history.replaceState(history.state, '', url);
+      }
+      clearTimeout(announceTimer);
+      if (query) {
+        const message = shown ? `${offers(shown)} found for “${query}”` : `No offers match “${query}”`;
+        announceTimer = setTimeout(() => announce(message), announceNow ? 0 : 600);
+      }
+    };
+
+    searchBox.hidden = false;
+    input.addEventListener('input', () => run());
+    searchBox.querySelector('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      run({ announceNow: true });
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !input.value) return;
+      event.preventDefault();
+      input.value = '';
+      run();
+    });
+    empty?.querySelector('[data-search-clear]')?.addEventListener('click', () => {
+      input.value = '';
+      run();
+      input.focus();
+    });
+
+    // "/" focuses search (unless the user is already typing somewhere).
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      const target = event.target;
+      if (target instanceof Element && (target.closest('input, textarea, select') || target.isContentEditable)) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    });
+
+    // Header "Search" links focus the box in place rather than just jumping to it.
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href$="#search"]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      input.focus();
+    });
+
+    const initial = new URLSearchParams(location.search).get('q');
+    if (initial) {
+      input.value = initial;
+      run({ syncUrl: false });
+    }
+    // Defer until after load: the browser's own scroll-to-#search would otherwise reset focus.
+    if (location.hash === '#search') {
+      const focusSearch = () => setTimeout(() => input.focus(), 0);
+      if (document.readyState === 'complete') focusSearch();
+      else addEventListener('load', focusSearch, { once: true });
+    }
+  }
 
   document.addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-copy]');

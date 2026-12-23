@@ -67,15 +67,18 @@ ul, ol { padding-left: 1.25rem; }
 }
 .skip:focus { top: 1rem; }
 .muted { color: var(--muted); }
+[hidden] { display: none !important; }
 
 /* Header & footer */
 .site-header { border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
 .brand svg { width: 2rem; height: 2rem; flex: none; }
-.nav { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+.nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.95rem; }
 .nav a { text-decoration: none; color: var(--muted); }
 .nav a:hover { color: var(--ink); text-decoration: underline; }
+.nav-search { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nav-search svg { width: 1em; height: 1em; flex: none; }
 .site-footer { border-top: 1px solid var(--line); margin-top: 5rem; padding: 2.5rem 0 3rem; font-size: 0.925rem; color: var(--muted); }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-bottom: 1rem; }
 
@@ -128,6 +131,27 @@ ul, ol { padding-left: 1.25rem; }
 }
 .mono-lg { width: 4.5rem; height: 4.5rem; border-radius: 1.2rem; font-size: 1.7rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; }
+
+/* Search */
+.search { display: block; margin-bottom: 1.5rem; }
+.search-field { position: relative; display: flex; align-items: center; max-width: 36rem; margin: 0; }
+.search-field svg { position: absolute; left: 1rem; width: 1.15rem; height: 1.15rem; color: var(--muted); pointer-events: none; }
+.search-field input {
+  width: 100%; min-height: 3rem; padding: 0.7rem 3rem 0.7rem 2.85rem; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); appearance: none;
+}
+.search-field input::placeholder { color: var(--muted); opacity: 1; }
+.search-field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.search-field input::-webkit-search-cancel-button { cursor: pointer; }
+.search-key {
+  position: absolute; right: 0.9rem; pointer-events: none; font: 600 0.8rem/1.4 var(--mono); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 0.35rem; padding: 0.05rem 0.45rem;
+}
+.search-field input:focus ~ .search-key, .search-field input:not(:placeholder-shown) ~ .search-key { display: none; }
+@media (hover: none) { .search-key { display: none; } }
+.empty { text-align: center; padding: 2.5rem 1rem; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); }
+.empty p { margin: 0 auto 1rem; max-width: 32rem; }
+.empty strong { color: var(--ink); }
 
 /* You get / I get */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0; }
@@ -209,6 +233,6 @@ ul, ol { padding-left: 1.25rem; }
 }
 
 @media print {
-  .site-header nav, .copy, .skip { display: none; }
+  .site-header nav, .copy, .skip, .search, .empty { display: none; }
   .card, .offer { box-shadow: none; }
 }

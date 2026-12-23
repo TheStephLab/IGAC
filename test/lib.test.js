@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { contrastRatio, hexToRgb, readableTextColor } from '../src/lib/color.js';
 import { html, raw } from '../src/lib/html.js';
 import { minifyCss, minifyHtml } from '../src/lib/minify.js';
+import { isNearMatch, normaliseSearch, scoreSearch } from '../src/lib/search.js';
 import { buildSitemap, cspHash, firstThatFits, fitSentences, serializeJsonLd, truncate, wrapText } from '../src/lib/seo.js';
 import { absoluteUrl, normaliseSiteUrl, sitePath } from '../src/lib/url.js';
 import { findReferralProblems } from '../src/lib/validate.js';
@@ -131,5 +132,56 @@ describe('listNames', () => {
     assert.equal(listNames(['A']), 'A');
     assert.equal(listNames(['A', 'B', 'C']), 'A, B and C');
     assert.equal(listNames(['A', 'B', 'C', 'D'], 2), 'A, B and more');
+  });
+});
+
+describe('search', () => {
+  const offers = [
+    { name: 'Octopus Energy', text: 'octopus energy energy £50 account credit switch electricity gas' },
+    { name: 'Monzo', text: 'monzo banking a cash bonus current account bank' },
+    { name: 'Motorway', text: 'motorway cars sell your car £50 amazon co uk gift card' },
+  ];
+  const results = (q) =>
+    offers
+      .map((o) => ({ name: o.name, score: scoreSearch(q, o.name, o.text) }))
+      .filter((o) => o.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((o) => o.name);
+
+  it('normalises case, accents, punctuation and currency', () => {
+    assert.equal(normaliseSearch('  Café & Crème — £50!  '), 'cafe and creme £ 50');
+    assert.equal(normaliseSearch(undefined), '');
+  });
+
+  it('matches word prefixes and requires every meaningful word', () => {
+    assert.deepEqual(results('oct'), ['Octopus Energy']);
+    assert.deepEqual(results('bank'), ['Monzo']);
+    assert.deepEqual(results('sell car'), ['Motorway']);
+    assert.deepEqual(results('sell bank'), []);
+  });
+
+  it('ranks name matches above description matches', () => {
+    const text = 'other things mentioning monzo';
+    assert.ok(scoreSearch('monzo', 'Monzo', 'monzo') > scoreSearch('monzo', 'Other', text));
+  });
+
+  it('shows everything for an empty query and ignores filler words', () => {
+    assert.equal(results('').length, offers.length);
+    assert.deepEqual(results('referral code for my car'), ['Motorway']);
+    assert.deepEqual(results('£50'), ['Octopus Energy', 'Motorway']);
+  });
+
+  it('tolerates a single typo in longer words', () => {
+    assert.ok(isNearMatch('octpus', 'octopus'));
+    assert.ok(isNearMatch('mozno', 'monzo'));
+    assert.ok(!isNearMatch('bank', 'banking'));
+    assert.deepEqual(results('octpus'), ['Octopus Energy']);
+    assert.deepEqual(results('electrcity'), ['Octopus Energy']);
+    assert.deepEqual(results('zzz'), []);
+  });
+
+  it('is self-contained so it can be inlined into the client script', () => {
+    const inlined = new Function(`${normaliseSearch}\n${isNearMatch}\n${scoreSearch}\nreturn scoreSearch;`)();
+    assert.equal(inlined('octpus', 'Octopus Energy', 'octopus energy'), scoreSearch('octpus', 'Octopus Energy', 'octopus energy'));
   });
 });

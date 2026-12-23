@@ -6,6 +6,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { getConfig } from './config.js';
 import { readableTextColor } from './lib/color.js';
 import { minifyCss, minifyHtml } from './lib/minify.js';
+import { isNearMatch, normaliseSearch, scoreSearch } from './lib/search.js';
 import { buildSitemap, cspHash } from './lib/seo.js';
 import { absoluteUrl, sitePath } from './lib/url.js';
 import { assertValidReferrals } from './lib/validate.js';
@@ -17,6 +18,7 @@ import { homePage, notFoundPage, referralPage } from './templates/pages.js';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const CACHE_PREFIX = 'igac-';
+const SEARCH_LIB_MARKER = '/* @search-lib';
 
 const renderPng = (svg, width) =>
   new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: { loadSystemFonts: true } }).render().asPng();
@@ -30,8 +32,10 @@ const buildAssets = async (config, referrals) => {
     .map((r) => `.${brandClass(r)}{--brand:${r.brandColor};--on-brand:${readableTextColor(r.brandColor)}}`)
     .join('');
   const css = minifyCss(baseCss) + brandCss;
+  const searchLib = [normaliseSearch, isNearMatch, scoreSearch].map(String).join('\n');
+  if (!clientJs.includes(SEARCH_LIB_MARKER)) throw new Error(`client.js is missing the ${SEARCH_LIB_MARKER} marker`);
   // Pre-apply the HTML minifier's line trimming so the hashed script is byte-identical to what ships.
-  const js = minifyHtml(clientJs);
+  const js = minifyHtml(clientJs.replace(/\/\* @search-lib\b.*?\*\//, () => searchLib));
   const speculation = JSON.stringify({
     prerender: [{ where: { href_matches: `${config.basePath}*` }, eagerness: 'moderate' }],
   });

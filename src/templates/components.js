@@ -1,4 +1,5 @@
 import { html, raw } from '../lib/html.js';
+import { normaliseSearch } from '../lib/search.js';
 import { sitePath } from '../lib/url.js';
 import { initials } from './images.js';
 
@@ -7,6 +8,44 @@ const EXTERNAL_ICON = raw(
 );
 
 export const brandClass = (referral) => `brand-${referral.slug}`;
+
+/** Pre-normalised, de-duplicated words the client-side search matches against (kept compact for page weight). */
+export const searchTerms = (referral) => {
+  const parts = [
+    referral.name,
+    referral.slug,
+    referral.category,
+    referral.tagline,
+    referral.summary,
+    referral.youGet.headline,
+    referral.iGet.headline,
+    referral.code,
+    ...(referral.keywords ?? []),
+  ];
+  return [...new Set(normaliseSearch(parts.filter(Boolean).join(' ')).split(' '))].join(' ');
+};
+
+const SEARCH_ICON = raw(
+  '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+);
+
+/** Progressive enhancement: hidden until the client script can filter `listId`, so it never shows up broken. */
+export const searchBox = (listId) => html`<search class="search" id="search" data-search-list="${listId}" hidden>
+<form class="search-field">
+<label for="q" class="sr-only">Search referral offers</label>
+${SEARCH_ICON}
+<input type="search" id="q" name="q" placeholder="Search by name, category or reward" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="${listId}">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+</form>
+</search>`;
+
+export const searchEmpty = () => html`<div class="empty" data-search-empty hidden>
+<p>No offers match “<strong data-search-term></strong>”. Try a service name, a category like “banking”, or a reward like “£50”.</p>
+<button type="button" class="btn btn-ghost" data-search-clear>Clear search</button>
+</div>`;
+
+export const searchNavLink = (basePath) =>
+  html`<a class="nav-search" href="${sitePath(basePath, '#search')}" data-enhance hidden>${SEARCH_ICON}<span>Search</span></a>`;
 
 export const monogram = (referral, size = '') =>
   html`<span class="mono ${size}" aria-hidden="true">${initials(referral.name)}</span>`;
@@ -26,9 +65,9 @@ export const rewardSplit = (referral, { detailed = false } = {}) => html`<dl cla
 <div class="me"><dt>I get</dt><dd>${referral.iGet.headline}${detailed && html`<p>${referral.iGet.detail}</p>`}</dd></div>
 </dl>`;
 
-export const card = (referral, basePath) => {
+export const card = (referral, basePath, { searchable = false } = {}) => {
   const detailHref = sitePath(basePath, `${referral.slug}/`);
-  return html`<li>
+  return html`<li${searchable && html` data-name="${referral.name}" data-terms="${searchTerms(referral)}"`}>
 <article class="card ${brandClass(referral)}">
 <div class="card-head">${monogram(referral)}<div><h3><a href="${detailHref}">${referral.name}</a></h3><p class="cat">${referral.category}</p></div></div>
 <p class="summary">${referral.tagline}</p>

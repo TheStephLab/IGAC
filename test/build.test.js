@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { build } from '../src/build.js';
+import { scoreSearch } from '../src/lib/search.js';
 import { cspHash } from '../src/lib/seo.js';
 import { referrals } from '../src/referrals.js';
 import { DESCRIPTION_MAX, TITLE_MAX } from '../src/templates/pages.js';
@@ -142,5 +143,52 @@ describe('build output', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('search', () => {
+  const searchItems = (name) =>
+    [...page(name).matchAll(/<li data-name="([^"]+)" data-terms="([^"]+)">/g)].map(([, n, terms]) => ({ name: n, terms }));
+  const find = (q) =>
+    searchItems('index.html')
+      .map((item) => ({ name: item.name, score: scoreSearch(q, item.name, item.terms) }))
+      .filter((r) => r.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((r) => r.name);
+
+  it('makes every offer searchable on the home and 404 pages only', () => {
+    for (const name of ['index.html', '404.html']) {
+      assert.deepEqual(searchItems(name).map((i) => i.name).sort(), referrals.map((r) => r.name).sort(), name);
+      assert.match(page(name), /<search class="search" id="search" data-search-list="offer-list" hidden>/);
+      assert.match(page(name), /<ul class="grid" id="offer-list">/);
+    }
+    assert.ok(!page(`${referrals[0].slug}/index.html`).includes('data-terms='), 'related cards stay lean');
+  });
+
+  it('finds the right offers for realistic queries', () => {
+    assert.equal(find('vpn')[0], 'AirVPN');
+    assert.equal(find('sell my car')[0], 'Motorway');
+    assert.equal(find('dog food')[0], 'Butternut Box');
+    assert.equal(find('bank')[0], 'Monzo');
+    assert.equal(find('electricity')[0], 'Octopus Energy');
+    assert.equal(find('clothes')[0], 'Vinted');
+    assert.equal(find('recipe')[0], 'Gousto');
+    assert.equal(find('STEPH45479462')[0], 'Gousto');
+    assert.ok(find('£50').includes('Octopus Energy') && find('£50').includes('Motorway'));
+    assert.equal(find('referral code').length, referrals.length);
+    assert.deepEqual(find('xylophone'), []);
+  });
+
+  it('inlines the search library into the shipped client script', () => {
+    const script = page('index.html').match(/<script>(.*?)<\/script>/s)[1];
+    for (const fn of ['normaliseSearch', 'isNearMatch', 'scoreSearch']) assert.ok(script.includes(`function ${fn}(`), fn);
+    assert.ok(!script.includes('@search-lib'));
+  });
+
+  it('advertises a SearchAction from the homepage only', () => {
+    const graph = (name) => JSON.parse(page(name).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+    const action = graph('index.html').find((n) => n['@type'] === 'WebSite').potentialAction;
+    assert.equal(action.target.urlTemplate, `${SITE_URL}?q={search_term_string}`);
+    assert.ok(!graph(`${referrals[0].slug}/index.html`).find((n) => n['@type'] === 'WebSite').potentialAction);
   });
 });

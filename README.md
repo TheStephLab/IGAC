@@ -25,6 +25,20 @@ A tiny, fast, static site: every offer gets its own SEO-optimised page, and ever
   - WCAG-checked brand contrast
   - screen-reader announcements when you copy a code
   - support for reduced motion and light/dark mode
+- **Search**: instant, offline, client-side search of every offer (see below).
+
+## Search
+
+The home page and 404 page have a search box that filters and ranks the offer cards as you type. The search is progressive enhancement: without JavaScript, the full list is shown and the box stays hidden.
+
+- **What it searches**: the name, slug, category, tagline, summary, the "You get" and "I get" headlines, the code and `keywords`. At build time these are normalised into a `data-terms` attribute on each card, so no search index has to be downloaded. To make an offer findable by a term that isn't in its copy (e.g. "sell my car"), add it to `keywords`.
+- **Ranking**: matches in the name rank highest. Word prefixes ("oct" → Octopus), accents, typos ("montzo" → Monzo) and filler words ("best referral code for…") are all handled.
+- **Shortcuts**:
+  - press <kbd>/</kbd> to focus the box and <kbd>Esc</kbd> to clear it
+  - the header "Search" link jumps to it from any page
+- **Shareable**: the query is mirrored to `?q=`, so `/?q=vpn` deep-links to the results. The homepage advertises this to search engines as a `WebSite` `SearchAction`.
+
+The ranking logic lives in [`src/lib/search.js`](src/lib/search.js) and is unit-tested in Node. The build inlines the same functions into the page script, so the tests and the browser run identical code.
 
 ## Adding a referral
 
@@ -48,7 +62,7 @@ Add an object to [`src/referrals.js`](src/referrals.js). The file documents ever
   terms: ['New customers only', '…'],
   faqs: [{ q: 'Question?', a: 'Answer.' }],
   lastChecked: '2026-12-23',       // keep this honest — it is shown on the page
-  keywords: ['optional', 'extra keywords'],
+  keywords: ['optional', 'extra keywords'], // also boosts on-site search
   titleHook: 'Short Title Hook',   // optional; used if the headline makes the title too long
 }
 ```
@@ -92,7 +106,7 @@ src/
   referrals.js        ← the data (edit this)
   config.js           site name, author, theme, env handling
   build.js            renders pages, images, sitemap, manifest, service worker
-  lib/                html escaping, SEO, URL, colour, minify, validation helpers
+  lib/                html escaping, SEO, search, URL, colour, minify, validation helpers
   templates/          layout, page and component templates, social image SVGs
   assets/             styles.css, client.js, sw.js (template)
 scripts/              build and local preview server

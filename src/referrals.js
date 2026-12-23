@@ -297,4 +297,114 @@ export const referrals = [
     keywords: ['Octopus Energy referral code', 'Octopus Energy £50 credit', 'Octopus Energy referral link', 'switch energy supplier UK'],
     lastChecked: '2026-12-23',
   },
+  {
+    slug: 'motorway',
+    name: 'Motorway',
+    category: 'Cars',
+    tagline: 'A £50 Amazon gift card when you sell your car',
+    summary:
+      'Sell your car online for free: get an instant valuation, and verified dealers from across the UK compete to buy it in a daily online sale — then collect it from your door.',
+    about:
+      'Motorway is a UK online car-selling platform. Enter your registration and mileage for a free valuation, then build your car’s profile with photos in the app. Your car is entered into Motorway’s daily online sale, where a nationwide network of verified dealers bid on it. If you accept the highest offer, the dealer pays you and collects the car for free. It is free for sellers and there is no obligation to accept an offer.',
+    url: 'https://motorway.mention-me.com/m/nsmc/ny5psscn-stephan-pieri',
+    website: 'https://motorway.co.uk',
+    brandColor: '#ffd600',
+    youGet: {
+      headline: '£50 Amazon.co.uk gift card',
+      detail:
+        'Start selling through my link and, once your car is sold in Motorway’s daily sale and collected by the dealer, you get a £50 Amazon.co.uk Gift Card by email — usually within 7 days.',
+    },
+    iGet: {
+      headline: '£50 Amazon.co.uk gift card',
+      detail: 'I get the same £50 Amazon.co.uk Gift Card once your sale completes and your car has been collected.',
+    },
+    steps: [
+      'Open my Motorway referral link before you start selling — it can’t be applied afterwards.',
+      'Enter your registration and mileage to get a free valuation.',
+      'Complete your car’s profile with photos in the Motorway app so it can go into the daily sale.',
+      'Accept an offer from a dealer. Once your car is collected, your £50 gift card is emailed within about 7 days.',
+    ],
+    terms: [
+      'You must open the referral link before you start selling — Motorway cannot add a referral retrospectively.',
+      'Not available if you have sold a car with Motorway in the last 12 months or have already been referred by someone else.',
+      'The car must be sold through Motorway’s daily sale to its dealer network and collected. Sales through partner services (such as CarTakeBack) do not count.',
+      'Selling with Motorway is free and you are never obliged to accept an offer.',
+    ],
+    faqs: [
+      {
+        q: 'How does the Motorway refer-a-friend scheme work?',
+        a: 'Open my referral link before you start selling your car with Motorway. Once your car is sold through the daily sale and collected by the dealer, we each get a £50 Amazon.co.uk Gift Card.',
+      },
+      {
+        q: 'Is there a Motorway referral code?',
+        a: 'No code is needed. Motorway’s refer-a-friend scheme is run by Mention Me and tracked through the referral link, so open it before you get your valuation.',
+      },
+      {
+        q: 'When will I get my Motorway gift card?',
+        a: 'Motorway emails your £50 Amazon.co.uk Gift Card automatically, usually within 7 days of your sale completing and your car being collected. You do not need to claim it.',
+      },
+      {
+        q: 'Does it cost anything to sell my car with Motorway?',
+        a: 'No. Motorway is free for sellers — dealers pay to buy through the platform — and you are not obliged to accept any offer.',
+      },
+    ],
+    keywords: ['Motorway referral', 'Motorway refer a friend', 'Motorway £50 Amazon voucher', 'sell my car online', 'vehicle'],
+    lastChecked: '2026-12-23',
+  },
+  {
+    slug: 'airvpn',
+    name: 'AirVPN',
+    category: 'VPN & privacy',
+    tagline: 'A privacy-first VPN — my link supports me at no extra cost to you',
+    summary:
+      'A VPN run by activists and hacktivists in defence of privacy and net neutrality, with WireGuard and OpenVPN, port forwarding and a no-logging policy.',
+    about:
+      'AirVPN is a VPN service based on WireGuard and OpenVPN, operated by activists and hacktivists in defence of net neutrality, privacy and against censorship. It does not log your traffic, supports port forwarding, and its Eddie client is free and open source. You can also use the official WireGuard or OpenVPN apps with config files generated in your account. Plans range from a few days to several years, and cryptocurrency is accepted.',
+    url: 'https://airvpn.org/?referred_by=697923',
+    website: 'https://airvpn.org',
+    brandColor: '#1f5f9e',
+    titleHook: 'Privacy-First, No-Logs VPN',
+    youGet: {
+      headline: 'Standard pricing — no extra discount',
+      detail:
+        'AirVPN does not give referred customers a discount, so you pay the normal price. Nothing about your account or your privacy changes — the link simply credits me for recommending it.',
+    },
+    iGet: {
+      headline: '20% of your first purchase as AirVPN credit',
+      detail:
+        'When you buy AirVPN for the first time, AirVPN credits me 20% of the net price as account credit. It is paid by AirVPN and is never added to your bill.',
+    },
+    steps: [
+      'Open my AirVPN link — it sets a referral cookie on airvpn.org that lasts one month.',
+      'Create your AirVPN account in the same browser.',
+      'Choose a plan and pay — AirVPN accepts several payment methods, including cryptocurrency.',
+      'Download the Eddie client, or generate a WireGuard/OpenVPN config in your account, and connect.',
+    ],
+    terms: [
+      'The referral is tracked by a cookie that lasts one month, so create your account in the same browser within a month.',
+      'If you followed someone else’s AirVPN referral link first, their referral takes priority for that month.',
+      'Only your first purchase counts towards the referral.',
+      'AirVPN services are not available to residents of Italy.',
+    ],
+    faqs: [
+      {
+        q: 'Does AirVPN have a referral discount?',
+        a: 'No. AirVPN’s referral programme rewards the person who recommends it, not the new customer, so you pay the standard price either way. I list it because it is the VPN I use, and I would rather be upfront about how the link works.',
+      },
+      {
+        q: 'How does the AirVPN referral link work?',
+        a: 'Opening the link sets a “referred_by” cookie on airvpn.org for one month. If you create an account in that browser and buy a plan, AirVPN credits me 20% of your first purchase as account credit.',
+      },
+      {
+        q: 'Is there an AirVPN referral code?',
+        a: 'No code is needed. AirVPN tracks referrals through the link and a browser cookie, so just open the link before you create your account.',
+      },
+      {
+        q: 'Does using a referral link affect my privacy?',
+        a: 'No. AirVPN shows me that a new account was linked to my referral and the credit I earned. Your VPN traffic and connection activity are never shared with me.',
+      },
+    ],
+    keywords: ['AirVPN referral link', 'AirVPN referral', 'AirVPN coupon', 'no-logs VPN', 'WireGuard VPN'],
+    lastChecked: '2026-12-23',
+  },
 ];

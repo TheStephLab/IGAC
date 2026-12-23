@@ -1,6 +1,7 @@
 import { html, raw } from '../lib/html.js';
 import { serializeJsonLd } from '../lib/seo.js';
 import { absoluteUrl, sitePath } from '../lib/url.js';
+import { searchNavLink } from './components.js';
 import { markSvg } from './images.js';
 
 /**
@@ -70,6 +71,7 @@ ${page.jsonLd && html`<script type="application/ld+json">${raw(serializeJsonLd(p
 <a href="${href('#offers')}">Offers</a>
 <a href="${href('#how-it-works')}">How it works</a>
 <a href="${href('#faq')}">FAQ</a>
+${searchNavLink(basePath)}
 </nav>
 </div>
 </header>
@@ -84,7 +86,7 @@ ${page.body}
 <a href="${href('sitemap.xml')}">Sitemap</a>
 <a href="${config.repoUrl}">Source code</a>
 </nav>
-<p><strong>Disclosure:</strong> links marked “Get offer” are personal referral links. If you sign up through one, I may receive the reward shown alongside it — and you get the new-customer offer. Offers are set by each provider and can change; always check the provider’s page before you commit.</p>
+<p><strong>Disclosure:</strong> links marked “Get offer” are personal referral links. If you sign up through one, I may receive the reward shown alongside it — and you get any new-customer offer shown. Offers are set by each provider and can change; always check the provider’s page before you commit.</p>
 <p>No cookies, no tracking, no ads. © ${config.year} ${config.author}.</p>
 </div>
 </footer>

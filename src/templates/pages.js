@@ -1,7 +1,18 @@
 import { html } from '../lib/html.js';
 import { firstThatFits, fitSentences } from '../lib/seo.js';
 import { absoluteUrl, sitePath } from '../lib/url.js';
-import { brandClass, card, codeChip, faqList, formatDate, monogram, offerButton, rewardSplit } from './components.js';
+import {
+  brandClass,
+  card,
+  codeChip,
+  faqList,
+  formatDate,
+  monogram,
+  offerButton,
+  rewardSplit,
+  searchBox,
+  searchEmpty,
+} from './components.js';
 
 const lcFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -25,7 +36,7 @@ export const generalFaqs = [
   },
   {
     q: 'Does using your referral links cost me anything?',
-    a: 'No. You pay exactly the same as everyone else — usually less, thanks to the new-customer offer. Any reward I receive is paid by the company, not by you.',
+    a: 'No. You pay exactly the same as everyone else — often less, when there is a new-customer offer. Any reward I receive is paid by the company, not by you.',
   },
   {
     q: 'Why do you show what you get?',
@@ -45,7 +56,15 @@ export const generalFaqs = [
   },
 ];
 
-const siteNodes = (config) => {
+const OFFER_LIST_ID = 'offer-list';
+
+/** Searchable offer grid shared by the home and 404 pages. */
+const searchableOffers = (referrals, basePath, headingId) => html`<div class="section-head"><h2 id="${headingId}">All referral offers</h2><p class="muted" data-search-count>${referrals.length} offers · UK</p></div>
+${searchBox(OFFER_LIST_ID)}
+<ul class="grid" id="${OFFER_LIST_ID}">${referrals.map((r) => card(r, basePath, { searchable: true }))}</ul>
+${searchEmpty()}`;
+
+const siteNodes = (config, { searchable = false } = {}) => {
   const website = absoluteUrl(config.siteUrl);
   return [
     {
@@ -56,6 +75,13 @@ const siteNodes = (config) => {
       description: config.tagline,
       inLanguage: config.locale,
       publisher: { '@id': `${website}#person` },
+      ...(searchable && {
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: { '@type': 'EntryPoint', urlTemplate: `${website}?q={search_term_string}` },
+          'query-input': 'required name=search_term_string',
+        },
+      }),
     },
     { '@type': 'Person', '@id': `${website}#person`, name: config.author, url: website, sameAs: [config.repoUrl] },
   ];
@@ -87,14 +113,13 @@ export const homePage = (config, referrals) => {
 <div class="wrap">
 <p class="eyebrow">Offers last checked <time datetime="${checked}">${formatDate(checked, config.locale)}</time></p>
 <h1>Referral codes, <span class="muted">honestly.</span></h1>
-<p class="lede">Welcome offers for ${referrals.length} services I actually use — with exactly what <strong>you</strong> get and what <strong>I</strong> get spelled out before you click.</p>
+<p class="lede">Referral offers for ${referrals.length} services I actually use — with exactly what <strong>you</strong> get and what <strong>I</strong> get spelled out before you click.</p>
 <ul class="chips" aria-label="Categories">${categories.map((c) => html`<li>${c}</li>`)}</ul>
 </div>
 </section>
 <section class="section" id="offers" aria-labelledby="offers-title">
 <div class="wrap">
-<div class="section-head"><h2 id="offers-title">All referral offers</h2><p class="muted">${referrals.length} offers · UK</p></div>
-<ul class="grid">${referrals.map((r) => card(r, basePath))}</ul>
+${searchableOffers(referrals, basePath, 'offers-title')}
 </div>
 </section>
 <section class="section" id="how-it-works" aria-labelledby="how-title">
@@ -103,7 +128,7 @@ export const homePage = (config, referrals) => {
 <ol class="how">
 <li><h3>Pick an offer</h3><p>Compare what you get and what I get. Open the details page for eligibility and step-by-step instructions.</p></li>
 <li><h3>Sign up through the link</h3><p>Tap “Get offer”. The referral is tracked by the link itself — some services also accept the code at checkout.</p></li>
-<li><h3>You both get rewarded</h3><p>Once you meet the provider’s conditions, your welcome offer is applied and I get my reward.</p></li>
+<li><h3>Rewards are paid</h3><p>Once you meet the provider’s conditions, any welcome offer is applied and I get my reward.</p></li>
 </ol>
 </div>
 </section>
@@ -136,7 +161,7 @@ ${faqList(generalFaqs)}
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        ...siteNodes(config),
+        ...siteNodes(config, { searchable: true }),
         {
           '@type': 'CollectionPage',
           '@id': `${url}#webpage`,
@@ -311,7 +336,6 @@ export const notFoundPage = (config, referrals) => ({
 <p><a class="btn btn-primary" href="${sitePath(config.basePath, '')}">Back to all offers</a></p>
 </div></section>
 <section class="section" aria-labelledby="all-title"><div class="wrap">
-<h2 id="all-title">All referral offers</h2>
-<ul class="grid">${referrals.map((r) => card(r, config.basePath))}</ul>
+${searchableOffers(referrals, config.basePath, 'all-title')}
 </div></section>`,
 });
