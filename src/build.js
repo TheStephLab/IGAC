@@ -14,7 +14,7 @@ import { referrals as defaultReferrals } from './referrals.js';
 import { brandClass } from './templates/components.js';
 import { initials, markSvg, ogImageSvg } from './templates/images.js';
 import { layout } from './templates/layout.js';
-import { homePage, notFoundPage, referralPage } from './templates/pages.js';
+import { homePage, notFoundPage, privacyPage, referralPage } from './templates/pages.js';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const LOGO_DIR = path.join(SRC, 'assets/logos');
@@ -118,7 +118,7 @@ export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = proce
   const files = new Map();
   for (const logo of logos.values()) files.set(logo.path, logo.data);
 
-  const pages = [homePage(config, referrals), ...referrals.map((r) => referralPage(config, r, referrals)), notFoundPage(config, referrals)];
+  const pages = [homePage(config, referrals), ...referrals.map((r) => referralPage(config, r, referrals)), privacyPage(config, referrals), notFoundPage(config, referrals)];
   for (const page of pages) {
     files.set(outputFileFor(page.path), minifyHtml(layout({ config, assets, page }).toString()));
   }

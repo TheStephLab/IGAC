@@ -202,6 +202,20 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 }
 .steps li > span { padding-top: 0.3rem; }
 .updated { font-size: 0.9rem; color: var(--muted); }
+.cols { columns: 11rem; column-gap: 2rem; }
+.cols li { break-inside: avoid; }
+
+/* QR code: always on white so it scans in dark mode too */
+.qr {
+  display: flex; align-items: center; gap: 1.25rem; margin: 0;
+  padding: 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+}
+.qr svg { display: block; flex: none; max-width: 100%; height: auto; border-radius: 0.5rem; box-shadow: 0 0 0 1px rgb(127 127 127 / 0.18); }
+.qr figcaption { display: grid; gap: 0.3rem; font-size: 0.925rem; color: var(--muted); }
+.qr strong { color: var(--ink); font-size: 1rem; }
+@media (max-width: 30rem) {
+  .qr { flex-direction: column; text-align: center; }
+}
 
 /* How it works */
 .how { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding: 0; margin: 0; list-style: none; counter-reset: how; }

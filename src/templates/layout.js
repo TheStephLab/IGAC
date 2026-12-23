@@ -83,11 +83,12 @@ ${page.body}
 <nav aria-label="Footer">
 <a href="${href('')}">All referral codes</a>
 <a href="${href('#transparency')}">Transparency</a>
+<a href="${href('privacy/')}">Privacy &amp; cookies</a>
 <a href="${href('sitemap.xml')}">Sitemap</a>
 <a href="${config.repoUrl}">Source code</a>
 </nav>
 <p><strong>Disclosure:</strong> links marked “Get offer” are personal referral links. If you sign up through one, I may receive the reward shown alongside it — and you get any new-customer offer shown. Offers are set by each provider and can change; always check the provider’s page before you commit.</p>
-<p>No cookies, no tracking, no ads. © ${config.year} ${config.author}.</p>
+<p>No cookies, no tracking, no ads — <a href="${href('privacy/')}">privacy policy</a>. © ${config.year} ${config.author}.</p>
 </div>
 </footer>
 <p id="live" class="sr-only" role="status" aria-live="polite"></p>

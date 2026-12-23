@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { contrastRatio, hexToRgb, readableTextColor } from '../src/lib/color.js';
 import { html, raw } from '../src/lib/html.js';
 import { minifyCss, minifyHtml } from '../src/lib/minify.js';
+import { qrInk, qrMatrix } from '../src/lib/qr.js';
 import { isNearMatch, normaliseSearch, scoreSearch } from '../src/lib/search.js';
 import { buildSitemap, cspHash, firstThatFits, fitSentences, serializeJsonLd, truncate, wrapText } from '../src/lib/seo.js';
 import { absoluteUrl, normaliseSiteUrl, sitePath } from '../src/lib/url.js';
@@ -183,5 +184,18 @@ describe('search', () => {
   it('is self-contained so it can be inlined into the client script', () => {
     const inlined = new Function(`${normaliseSearch}\n${isNearMatch}\n${scoreSearch}\nreturn scoreSearch;`)();
     assert.equal(inlined('octpus', 'Octopus Energy', 'octopus energy'), scoreSearch('octpus', 'Octopus Energy', 'octopus energy'));
+  });
+});
+describe('qr', () => {
+  it('darkens light brand colours until they scan on white, leaving dark ones alone', () => {
+    for (const brand of ['#ffd600', '#5fd4bd', '#ff385c']) assert.ok(contrastRatio(qrInk(brand), '#ffffff') >= 7, brand);
+    assert.equal(qrInk('#123456'), '#123456');
+  });
+
+  it('builds a square matrix with finder patterns and rejects non-ASCII payloads', () => {
+    const m = qrMatrix('https://example.com/');
+    assert.equal(m.length, m[0].length);
+    assert.deepEqual(m[0].slice(0, 7), Array(7).fill(true));
+    assert.throws(() => qrMatrix('https://example.com/ü'), /printable ASCII/);
   });
 });

@@ -1,4 +1,5 @@
 import { html, raw } from '../lib/html.js';
+import { qrSvg } from '../lib/qr.js';
 import { normaliseSearch } from '../lib/search.js';
 import { sitePath } from '../lib/url.js';
 import { initials } from './images.js';
@@ -68,6 +69,18 @@ export const codeChip = (referral) =>
   referral.code
     ? html`<div class="code"><span class="label">Code</span><code>${referral.code}</code><button type="button" class="copy" data-copy="${referral.code}" data-what="${referral.name} code" hidden>Copy<span class="sr-only"> ${referral.name} code</span></button></div>`
     : html`<div class="code"><span class="label">No code needed — the link applies it</span><button type="button" class="copy" data-copy="${referral.url}" data-what="${referral.name} link" hidden>Copy link<span class="sr-only"> for ${referral.name}</span></button></div>`;
+
+/** Build-time QR code for the referral link, tinted with the brand colour and badged with its logo. */
+export const qrCode = (referral, basePath) => {
+  const svg = qrSvg({
+    text: referral.url,
+    label: `QR code for the ${referral.name} referral link`,
+    id: `qr-${referral.slug}`,
+    color: referral.brandColor,
+    logoHref: referral.logo && sitePath(basePath, referral.logo),
+  });
+  return html`<figure class="qr">${raw(svg)}<figcaption><strong>Scan to open on your phone</strong><span>On a computer? Point your phone’s camera at the code to open the ${referral.name} referral link — or show it to a friend.</span></figcaption></figure>`;
+};
 
 export const rewardSplit = (referral, { detailed = false } = {}) => html`<dl class="split">
 <div class="you"><dt>You get</dt><dd>${referral.youGet.headline}${detailed && html`<p>${referral.youGet.detail}</p>`}</dd></div>

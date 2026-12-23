@@ -9,6 +9,7 @@ import {
   faqList,
   formatDate,
   offerButton,
+  qrCode,
   rewardSplit,
   searchBox,
   searchEmpty,
@@ -52,7 +53,7 @@ export const generalFaqs = [
   },
   {
     q: 'Do you track me?',
-    a: 'No. This site has no cookies, analytics or ads. Clicking an offer takes you straight to the provider, which tracks the referral through the link itself.',
+    a: 'No. This site has no cookies, analytics or ads. Clicking an offer takes you straight to the provider, which tracks the referral through the link itself and applies its own cookie policy. The privacy page has the details.',
   },
 ];
 
@@ -245,6 +246,7 @@ ${brandMark(referral, basePath, { large: true })}
 ${rewardSplit(referral, { detailed: true })}
 ${codeChip(referral)}
 <div class="actions">${offerButton(referral, { large: true })}</div>
+${qrCode(referral, basePath)}
 <p class="updated">Offer last checked <time datetime="${referral.lastChecked}">${checked}</time>. ${referral.name} sets the reward and may change it — the live offer is shown on their site before you commit.</p>
 </section>
 <div class="prose">
@@ -322,6 +324,83 @@ ${faqList(referral.faqs)}
           '@type': 'HowTo',
           name: `How to claim the ${referral.name} referral offer`,
           step: referral.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+        },
+      ],
+    },
+  };
+};
+
+/** Bump when the privacy page wording changes (drives its sitemap lastmod and "last updated" line). */
+export const PRIVACY_UPDATED = '2026-12-23';
+
+export const privacyPage = (config, referrals) => {
+  const { basePath, siteUrl } = config;
+  const path = 'privacy/';
+  const url = absoluteUrl(siteUrl, path);
+  const home = absoluteUrl(siteUrl);
+  const title = `Privacy & Cookie Policy | ${config.name}`;
+  const description =
+    'How this referral site handles your privacy: no cookies, analytics or tracking here. Providers you visit through a referral link set their own cookies.';
+  const issues = `${config.repoUrl}/issues`;
+
+  const body = html`<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol>
+<li><a href="${sitePath(basePath, '')}">Home</a></li>
+<li><span aria-current="page">Privacy &amp; cookies</span></li>
+</ol></nav>
+</div>
+<article class="narrow prose">
+<header class="detail-hero">
+<h1>Privacy &amp; cookies</h1>
+<p class="lede">The short version: this site sets no cookies and runs no analytics, advertising or tracking scripts. Nothing you do here is recorded by me.</p>
+<p class="updated">Last updated <time datetime="${PRIVACY_UPDATED}">${formatDate(PRIVACY_UPDATED, config.locale)}</time>.</p>
+</header>
+<h2>Cookies on this site</h2>
+<p>None. ${config.name} doesn’t set or read cookies, and there are no third-party scripts, embeds, fonts or pixels that could set them. Because nothing is stored for tracking, there is no cookie banner to dismiss — your choice about cookies is made on each provider’s site.</p>
+<h2>When you use a referral link</h2>
+<p>Clicking “Get offer” (or scanning a QR code) takes you to the provider’s own website. The link carries my referral ID so the provider — or the referral platform they use, such as Mention Me — can credit the referral. From that point their privacy and cookie policies apply, and they may ask for your cookie consent. You can accept or decline cookies there as you would on any site.</p>
+<p>Providers linked from this site:</p>
+<ul class="cols">${referrals.map((r) => html`<li><a href="${r.website}" rel="noopener">${r.name}</a></li>`)}</ul>
+<h2>What I find out about referrals</h2>
+<p>Some providers tell me when a referral completes, and a few show the referred person’s first name in their app. I don’t receive your contact details or account information, and I never sell or share anything a provider tells me.</p>
+<h2>Data stored on your device</h2>
+<p>To make the site fast and usable offline, a service worker keeps a copy of these pages and images in your browser’s cache. It contains no personal data, and you can remove it at any time by clearing this site’s data in your browser settings.</p>
+<h2>Hosting</h2>
+<p>The site is hosted on GitHub Pages. Like any web host, GitHub may log technical information such as IP addresses to keep the service secure — see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>. I don’t have access to those logs.</p>
+<h2>Contact</h2>
+<p>Questions or corrections? <a href="${issues}">Open an issue on GitHub</a>.</p>
+</article>`;
+
+  return {
+    path,
+    title,
+    description,
+    body,
+    ogImage: 'og/home.png',
+    ogImageAlt: `${config.name}: ${config.tagline}`,
+    lastmod: PRIVACY_UPDATED,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        ...siteNodes(config),
+        {
+          '@type': 'WebPage',
+          '@id': `${url}#webpage`,
+          url,
+          name: title,
+          description,
+          inLanguage: config.locale,
+          isPartOf: { '@id': `${home}#website` },
+          dateModified: PRIVACY_UPDATED,
+          breadcrumb: { '@id': `${url}#breadcrumb` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${url}#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: home },
+            { '@type': 'ListItem', position: 2, name: 'Privacy & cookies', item: url },
+          ],
         },
       ],
     },

@@ -6,14 +6,18 @@ A tiny, fast, static site: every offer gets its own SEO-optimised page, and ever
 
 ## What you get out of the box
 
-- **Pre-rendered HTML** for the home page, one page per service (`/gousto/`, `/monzo/` …) and a 404 page. Each page inlines its critical CSS, so it is ~8 kB gzipped and needs no render-blocking requests.
+- **Pre-rendered HTML** for the home page, one page per service (`/gousto/`, `/monzo/` …), a privacy & cookie policy (`/privacy/`) and a 404 page. Each page inlines its critical CSS, so it is ~8 kB gzipped and needs no render-blocking requests.
 - **SEO**:
   - unique titles kept to about 60 characters and sentence-aware descriptions of about 160 characters, generated from the data
   - canonical and hreflang tags, Open Graph and Twitter cards
   - per-page 1200×630 social images, rendered at build time
   - JSON-LD (`WebSite`, `Person`, `CollectionPage`/`ItemList`, `FAQPage`, `BreadcrumbList`, `HowTo`)
   - `sitemap.xml` with `lastmod`, plus `robots.txt` and `llms.txt`
-- **Compliance**: referral links use `rel="sponsored"`, and every offer shows "You get" next to "I get", with a last-checked date.
+- **Compliance**:
+  - referral links use `rel="sponsored"`
+  - every offer shows "You get" next to "I get", with a last-checked date
+  - a privacy & cookie policy (no cookies here; providers apply their own), which some programmes, such as TopCashback, require before you promote a link on your own site. Update `PRIVACY_UPDATED` in `src/templates/pages.js` whenever you change its wording.
+- **QR codes**: every offer page has a QR code for its referral link, so desktop visitors can open it on their phone. The codes are generated at build time as inline SVG, with no runtime JavaScript. They use error-correction level H, rounded finder eyes, ink tinted with the brand colour (darkened to at least 7:1 contrast on white) and the brand logo in the centre. A test scans every shipped code with jsQR to confirm it decodes to the exact referral URL.
 - **Performance & resilience**:
   - a hash-based Content Security Policy
   - Speculation Rules prerendering for instant navigation
@@ -73,7 +77,7 @@ Commit and push to `main`, and the site rebuilds and deploys itself.
 
 Put the brand's square app icon at `src/assets/logos/<slug>.png` (or `.jpg` / `.svg`). Ideally use the brand's own `apple-touch-icon` at 144–180 px and under about 8 kB. The build:
 - copies the icon to `/logos/` and precaches it for offline use
-- shows it on the card, the detail page and the Open Graph image
+- shows it on the card, the detail page, the QR code and the Open Graph image
 - lists it as the brand's `logo` in JSON-LD
 
 If a referral has no logo, the build warns and falls back to a lettered tile in `brandColor`. Pick `brandColor` from the logo so the page tint matches the brand. Logos are trademarks of their owners and are shown only to identify each service.
@@ -115,7 +119,7 @@ src/
   referrals.js        ← the data (edit this)
   config.js           site name, author, theme, env handling
   build.js            renders pages, images, sitemap, manifest, service worker
-  lib/                html escaping, SEO, search, URL, colour, minify, validation helpers
+  lib/                html escaping, SEO, search, QR, URL, colour, minify, validation helpers
   templates/          layout, page and component templates, social image SVGs
   assets/             styles.css, client.js, sw.js (template)
   assets/logos/       one square brand icon per referral slug
