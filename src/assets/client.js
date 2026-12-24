@@ -156,6 +156,26 @@
   });
 
   const base = document.documentElement.dataset.base || '/';
+
+  // Cookieless, aggregate analytics: a page view plus offer clicks/copies, nothing that identifies you.
+  // Global Privacy Control turns it off entirely.
+  const beacon = document.documentElement.dataset.beacon;
+  if (beacon && navigator.sendBeacon && !navigator.globalPrivacyControl) {
+    const send = (data) => navigator.sendBeacon(beacon, JSON.stringify({ ...data, p: location.pathname }));
+    const view = () => send({ e: 'view', r: document.referrer, s: new URLSearchParams(location.search).get('utm_source') || '' });
+    // Speculation rules may prerender pages that are never opened — count them only once they are shown.
+    if (document.prerendering) document.addEventListener('prerenderingchange', view, { once: true });
+    else view();
+    const track = (event) => {
+      const target = event.target.closest('[data-offer]');
+      if (target && (event.type === 'click' || event.button === 1)) {
+        send({ e: target.matches('button') ? 'copy' : 'click', o: target.dataset.offer });
+      }
+    };
+    document.addEventListener('click', track, { capture: true });
+    document.addEventListener('auxclick', track, { capture: true });
+  }
+
   const secure = location.protocol === 'https:' || location.hostname === 'localhost';
   if ('serviceWorker' in navigator && secure) {
     addEventListener('load', () => navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {}));

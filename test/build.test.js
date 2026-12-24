@@ -57,12 +57,11 @@ describe('build output', () => {
       'sw.js',
       'llms.txt',
       'favicon.svg',
-      '.nojekyll',
+      '_headers',
       'icons/apple-touch-icon.png',
       'icons/icon-maskable-512.png',
     ];
     for (const file of expected) assert.ok(existsSync(path.join(outDir, file)), file);
-    assert.ok(!existsSync(path.join(outDir, 'CNAME')));
   });
 
   it('gives each indexable page a unique title, description, canonical and h1', () => {
@@ -215,11 +214,37 @@ describe('build output', () => {
     for (const r of referrals) assert.ok(privacy.includes(`href="${r.website}"`), `${r.slug} provider listed`);
   });
 
-  it('writes a CNAME only when a custom domain is configured', async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'igac-cname-'));
+  it('writes Cloudflare headers scoped to the base path', () => {
+    const headers = page('_headers');
+    assert.match(headers, new RegExp(`^${BASE}\\*\\n  Strict-Transport-Security: max-age=31536000\\n`));
+    assert.match(headers, /X-Content-Type-Options: nosniff/);
+    assert.match(headers, /Content-Security-Policy: frame-ancestors 'none'/);
+    assert.match(headers, new RegExp(`^${BASE}sw\\.js\\n  Cache-Control: no-cache$`, 'm'));
+    for (const dir of ['fonts', 'logos', 'icons', 'og']) {
+      assert.match(headers, new RegExp(`^${BASE}${dir}/\\*\\n  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000$`, 'm'), dir);
+    }
+    assert.ok(!/immutable/.test(headers), 'unhashed file names must not be cached as immutable');
+    // Cloudflare limits: 100 rules, 2,000 characters per line.
+    assert.ok(headers.split('\n').every((line) => line.length <= 2000));
+  });
+
+  it('tags every offer button and copy button with its offer for click counting', () => {
+    for (const name of pagePaths) {
+      for (const [tag] of page(name).matchAll(/<a class="btn btn-primary[^>]*rel="sponsored[^>]*>|<button[^>]*data-copy=[^>]*>/g)) {
+        assert.match(tag, /data-offer="[a-z0-9-]+"/, `${name}: ${tag}`);
+      }
+    }
+    assert.ok(page('gousto/index.html').includes('data-offer="gousto"'));
+  });
+
+  it('leaves the analytics beacon off unless ANALYTICS=1', async () => {
+    assert.ok(!page('index.html').includes('data-beacon'));
+    const dir = await mkdtemp(path.join(tmpdir(), 'igac-analytics-'));
     try {
-      await build({ outDir: dir, env: { SITE_URL: 'https://refer.example.com/', CNAME: 'refer.example.com' } });
-      assert.equal(await readFile(path.join(dir, 'CNAME'), 'utf8'), 'refer.example.com\n');
+      const { files: live } = await build({ outDir: dir, env: { SITE_URL: 'https://igac.example.workers.dev/', ANALYTICS: '1' } });
+      assert.match(live.get('index.html'), /<html [^>]*data-beacon="\/e"/);
+      assert.match(live.get('_headers'), /^\/\*\n/);
+      assert.ok(!existsSync(path.join(dir, 'CNAME')) && !existsSync(path.join(dir, '.nojekyll')));
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -352,7 +377,7 @@ describe('offer page layout', () => {
     for (const r of referrals) {
       const doc = page(`${r.slug}/index.html`);
       const receipt = doc.match(/<section class="receipt".*?<\/section>/s)?.[0];
-      assert.ok(receipt?.includes(`href="${r.url.replaceAll('&', '&amp;')}" rel="sponsored noopener" data-cta`), `${r.slug} receipt CTA`);
+      assert.ok(receipt?.includes(`href="${r.url.replaceAll('&', '&amp;')}" rel="sponsored noopener" data-offer="${r.slug}" data-cta`), `${r.slug} receipt CTA`);
       assert.match(doc, /<div class="sticky-cta brand-[a-z-]+" data-sticky-cta hidden>/);
     }
   });

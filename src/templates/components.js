@@ -65,13 +65,13 @@ export const brandMark = (referral, basePath, { large = false, eager = large } =
 
 /** Primary call-to-action. rel="sponsored" tells search engines this is an incentivised link. */
 export const offerButton = (referral, { large = false, anchor = false } = {}) =>
-  html`<a class="btn btn-primary${large ? ' btn-lg' : ''}" href="${referral.url}" rel="sponsored noopener"${anchor && raw(' data-cta')}>Get offer<span class="sr-only"> from ${referral.name}</span>${EXTERNAL_ICON}</a>`;
+  html`<a class="btn btn-primary${large ? ' btn-lg' : ''}" href="${referral.url}" rel="sponsored noopener" data-offer="${referral.slug}"${anchor && raw(' data-cta')}>Get offer<span class="sr-only"> from ${referral.name}</span>${EXTERNAL_ICON}</a>`;
 
 /** Shows the code (or explains no code is needed) with a progressively-enhanced copy button. */
 export const codeChip = (referral) =>
   referral.code
-    ? html`<div class="code"><span class="label">Code</span><code>${referral.code}</code><button type="button" class="copy" data-copy="${referral.code}" data-what="${referral.name} code" hidden>Copy<span class="sr-only"> ${referral.name} code</span></button></div>`
-    : html`<div class="code"><span class="label">No code needed — the link applies it</span><button type="button" class="copy" data-copy="${referral.url}" data-what="${referral.name} link" hidden>Copy link<span class="sr-only"> for ${referral.name}</span></button></div>`;
+    ? html`<div class="code"><span class="label">Code</span><code>${referral.code}</code><button type="button" class="copy" data-copy="${referral.code}" data-what="${referral.name} code" data-offer="${referral.slug}" hidden>Copy<span class="sr-only"> ${referral.name} code</span></button></div>`
+    : html`<div class="code"><span class="label">No code needed — the link applies it</span><button type="button" class="copy" data-copy="${referral.url}" data-what="${referral.name} link" data-offer="${referral.slug}" hidden>Copy link<span class="sr-only"> for ${referral.name}</span></button></div>`;
 
 /** Build-time QR code for the referral link, tinted with the brand colour and badged with its logo. */
 export const qrCode = (referral, basePath) => {

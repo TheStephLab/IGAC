@@ -706,7 +706,7 @@ export const changesFeed = (config, cat) => {
 };
 
 /** Bump when the privacy page wording changes (drives its sitemap lastmod and "last updated" line). */
-export const PRIVACY_UPDATED = '2026-12-23';
+export const PRIVACY_UPDATED = '2026-12-24';
 
 export const privacyPage = (config, cat) => {
   const { basePath, siteUrl } = config;
@@ -716,18 +716,27 @@ export const privacyPage = (config, cat) => {
   const trail = [HOME, { name: 'Privacy & cookies', path }];
   const title = `Privacy & Cookie Policy | ${config.name}`;
   const description =
-    'How this referral site handles your privacy: no cookies, analytics or tracking here. Providers you visit through a referral link set their own cookies.';
+    'How this referral site handles your privacy: no cookies or tracking scripts, just anonymous counts of visits and offer clicks. Providers set their own cookies.';
   const issues = `${config.repoUrl}/issues`;
 
   const body = html`${crumbs(basePath, trail)}
 <article class="narrow prose">
 <header class="detail-hero">
 <h1>Privacy &amp; cookies</h1>
-<p class="lede">The short version: this site sets no cookies and runs no analytics, advertising or tracking scripts. Nothing you do here is recorded by me.</p>
+<p class="lede">The short version: this site sets no cookies and runs no advertising or third-party tracking scripts. It keeps anonymous, aggregate counts of page views and offer clicks — nothing that could identify you.</p>
 <p class="updated">Last updated <time datetime="${PRIVACY_UPDATED}">${formatDate(PRIVACY_UPDATED, config.locale)}</time>.</p>
 </header>
 <h2>Cookies on this site</h2>
 <p>None. ${config.name} doesn’t set or read cookies, and there are no third-party scripts, embeds, fonts or pixels that could set them. Because nothing is stored for tracking, there is no cookie banner to dismiss — your choice about cookies is made on each provider’s site.</p>
+<h2>Anonymous visit and click counts</h2>
+<p>To see which offers are useful, the site adds one to a daily tally when a page is viewed and when an offer’s “Get offer” or copy button is used. Each tally records only:</p>
+<ul>
+<li>the date, the page and which offer was clicked or copied;</li>
+<li>the website that linked you here (just its domain, such as google.com) or the campaign name in a link’s <code>utm_source</code>;</li>
+<li>your country, and whether you are on a phone, tablet or computer.</li>
+</ul>
+<p>There are no cookies, no device fingerprinting and no visitor IDs, so visits can’t be linked together or to you. Your IP address is used for a moment to stop the counter being spammed, then discarded — it is never stored. The counts are kept in a Cloudflare D1 database that only I can read, and no third-party analytics service is involved.</p>
+<p>If your browser sends a <a href="https://globalprivacycontrol.org/" rel="noopener">Global Privacy Control</a> signal, nothing is counted at all.</p>
 <h2>When you use a referral link</h2>
 <p>Clicking “Get offer” (or scanning a QR code) takes you to the provider’s own website. The link carries my referral ID so the provider — or the referral platform they use, such as Mention Me — can credit the referral. From that point their privacy and cookie policies apply, and they may ask for your cookie consent. You can accept or decline cookies there as you would on any site.</p>
 <p>Providers linked from this site:</p>
@@ -737,7 +746,7 @@ export const privacyPage = (config, cat) => {
 <h2>Data stored on your device</h2>
 <p>To make the site fast and usable offline, a service worker keeps a copy of the pages and images you visit in your browser’s cache. It contains no personal data, and you can remove it at any time by clearing this site’s data in your browser settings.</p>
 <h2>Hosting</h2>
-<p>The site is hosted on GitHub Pages. Like any web host, GitHub may log technical information such as IP addresses to keep the service secure — see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>. I don’t have access to those logs.</p>
+<p>The site is hosted on Cloudflare Workers. Like any web host, Cloudflare processes technical information such as IP addresses to deliver the site and protect it from attacks — see the <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare Privacy Policy</a>. I don’t keep request logs — only error messages from the site’s own code.</p>
 <h2>Contact</h2>
 <p>Questions or corrections? <a href="${issues}">Open an issue on GitHub</a>.</p>
 </article>`;

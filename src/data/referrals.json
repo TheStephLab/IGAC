@@ -895,5 +895,74 @@
         "iGet": "£40 cash reward"
       }
     ]
+  },
+  {
+    "slug": "naked-wines",
+    "name": "Naked Wines",
+    "category": "Wine & drinks",
+    "tagline": "£80 off your first mixed case of wine",
+    "summary": "Wines made by independent winemakers, funded by customers and delivered to your door — with an £80 voucher off your first case.",
+    "about": "Naked Wines is a UK online wine merchant that funds independent winemakers through its “Angel” members, cutting out the middlemen so the wines cost less than they would in a shop. You can buy a one-off mixed case without joining anything, rate every bottle so the site learns what you like, and anything you don’t enjoy is covered by its hassle-free guarantee.",
+    "url": "https://www.nakedwines.co.uk/invite/steph-pieri",
+    "website": "https://www.nakedwines.co.uk",
+    "brandColor": "#2175dc",
+    "titleHook": "£80 Off Your First Case",
+    "youGet": {
+      "headline": "£80 off your first case of wine",
+      "detail": "My invite link gives you an £80 voucher to spend on your first case of wine. The voucher has a minimum spend (shown on the voucher — for example, £80 off a case worth £119.99 or more, excluding delivery)."
+    },
+    "iGet": {
+      "headline": "Naked Wines credit (around £10)",
+      "detail": "Once your first order ships, Naked Wines adds credit to my account — currently around £10 per friend. It can only be spent on Naked Wines and expires after 24 months."
+    },
+    "steps": [
+      "Open my Naked Wines invite link and claim the £80 voucher.",
+      "Register with your email and card details — Naked Wines uses them to check you are over 18.",
+      "Choose a mixed case that meets the voucher’s minimum spend.",
+      "Check the £80 discount is showing, then place your order."
+    ],
+    "terms": [
+      "For people who have never ordered from Naked Wines before; one voucher per person.",
+      "You must be 18 or over to buy wine.",
+      "The voucher has a minimum spend and cannot be combined with other offers, including Angel prices.",
+      "It is a one-off purchase — you do not have to join the Angel subscription."
+    ],
+    "faqs": [
+      {
+        "q": "What is the Naked Wines referral offer?",
+        "a": "New customers who join through my invite link get an £80 voucher off their first case of wine, as long as the case meets the voucher’s minimum spend."
+      },
+      {
+        "q": "Do I have to become a Naked Wines Angel?",
+        "a": "No. The voucher is for a one-off purchase and you are under no obligation to buy again or join the Angel subscription, although Naked Wines will invite you to."
+      },
+      {
+        "q": "Can existing Naked Wines customers use the invite?",
+        "a": "No. Invite deals can only be redeemed by people who are new to Naked Wines, and only once."
+      },
+      {
+        "q": "What if I don’t like a wine?",
+        "a": "Naked Wines’ guarantee covers it: tell them a wine wasn’t to your taste and they add credit to your account to put towards another order."
+      }
+    ],
+    "keywords": [
+      "Naked Wines voucher",
+      "Naked Wines referral",
+      "Naked Wines £80 off",
+      "Naked Wines invite a friend"
+    ],
+    "sources": [
+      "https://www.nakedwines.co.uk/invite/steph-pieri",
+      "https://www.nakedwines.co.uk/new-terms?group=refer2"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£80 off your first case of wine",
+        "iGet": "Naked Wines credit (around £10)"
+      }
+    ]
   }
 ]

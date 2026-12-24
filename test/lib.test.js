@@ -10,6 +10,17 @@ import { absoluteUrl, normaliseSiteUrl, sitePath } from '../src/lib/url.js';
 import { findHubProblems, findReferralProblems } from '../src/lib/validate.js';
 import { referrals, site } from '../src/referrals.js';
 import { listNames } from '../src/templates/pages.js';
+import wwwRedirect, { canonicalUrl } from '../src/www-redirect.js';
+
+describe('www redirect', () => {
+  it('sends any www or http URL to the https apex, keeping path and query', async () => {
+    assert.equal(canonicalUrl('http://www.igac.co.uk/gousto/?utm_source=x#top'), 'https://igac.co.uk/gousto/?utm_source=x#top');
+    assert.equal(canonicalUrl('https://www.igac.co.uk'), 'https://igac.co.uk/');
+    const response = await wwwRedirect.fetch(new Request('https://www.igac.co.uk/monzo/'));
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('Location'), 'https://igac.co.uk/monzo/');
+  });
+});
 
 describe('html', () => {
   it('escapes interpolations but not raw() or nested html', () => {

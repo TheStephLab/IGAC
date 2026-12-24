@@ -6,6 +6,11 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 
 ### Added
 
+- The site now lives at **<https://igac.co.uk/>**. It's served by a Cloudflare Worker with static assets (`wrangler.jsonc`), with security and cache headers generated into `_headers`. `www.igac.co.uk` 301-redirects to the apex through a tiny second Worker (`wrangler.www.jsonc`).
+- The old GitHub Pages address now hosts a redirect shell (`npm run build:redirect-shell`). Every page carries a canonical link and an instant redirect to igac.co.uk, the 404 page forwards any other path, and a replacement service worker clears the old offline cache.
+- Cookieless, first-party click analytics. A `sendBeacon` call records views, offer clicks and code copies, and honours Global Privacy Control. The Worker drops bots and cross-origin requests, rate-limits in memory, and stores only daily aggregate counters in Cloudflare D1. `npm run stats` prints a private report with click-through rates, traffic sources and estimated earnings per offer.
+- Cloudflare Worker Previews for pull requests, with the URL commented on the PR and the preview deleted on close.
+- Naked Wines (£80 off your first case), in the renamed "Food, drink & pets" hub.
 - Topic hub pages (`/money/`, `/home-and-utilities/`, `/food-and-pets/`, `/sell-and-earn/`) and a TopCashback vs Quidco comparison, defined in `src/data/hubs.json`. Every offer belongs to one hub, and hubs are linked from the home page, breadcrumbs and every footer.
 - A reward-changes log (`/changes/`) and Atom feed (`changes.xml`), plus "Latest reward changes" on the home page.
 - A dated reward history, "last changed" date and trust line on each offer page. The daily offer check records `lastChanged` and `history` automatically, and the sitemap's `lastmod` now uses `lastChanged`.
@@ -18,6 +23,8 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 
 ### Changed
 
+- The privacy policy now describes the anonymous visit and click counts and names Cloudflare as the host.
+- Deploys go to Cloudflare instead of GitHub Pages. The `CNAME` repository variable is no longer used.
 - Logos are resized to 96 px and 144 px WebP with `srcset`, cutting their weight by 60–75%.
 - The service worker precaches only the app shell. Logos and the font are cached in the background, and skipped when Save-Data is on.
 - Titles and descriptions are rewritten around search intent (for example "Gousto Referral Code: 65% Off First Box (December 2026)").

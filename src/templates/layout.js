@@ -20,7 +20,7 @@ export const layout = ({ config, assets, page, topics = [] }) => {
   const showCanonical = page.canonical !== false;
 
   return html`<!doctype html>
-<html lang="${config.locale}" dir="ltr" data-base="${basePath}">
+<html lang="${config.locale}" dir="ltr" data-base="${basePath}"${config.analytics ? html` data-beacon="${href('e')}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

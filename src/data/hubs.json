@@ -38,19 +38,19 @@
     },
     {
       "slug": "food-and-pets",
-      "name": "Food & pets",
-      "topic": "Recipe Boxes & Dog Food",
-      "h1": "Food & pet referral codes: recipe boxes & dog food",
-      "intro": "First-box discounts on recipe kits and fresh dog food — what you save, and what I get when you order through my link.",
-      "categories": ["Food & recipe boxes", "Pets"],
+      "name": "Food, drink & pets",
+      "topic": "Recipe Boxes, Wine & Dog Food",
+      "h1": "Food, drink & pet referral codes: recipe boxes, wine & dog food",
+      "intro": "First-order discounts on recipe kits, wine and fresh dog food — what you save, and what I get when you order through my link.",
+      "categories": ["Food & recipe boxes", "Wine & drinks", "Pets"],
       "faqs": [
         {
-          "q": "Am I locked into a subscription after the discounted box?",
-          "a": "No. Both services listed here are flexible subscriptions, so you can change, skip, pause or cancel deliveries from your account."
+          "q": "Am I locked into a subscription after the discounted order?",
+          "a": "No. The recipe and dog food boxes are flexible subscriptions you can skip, pause or cancel, and the wine voucher is for a one-off case with no club to join."
         },
         {
           "q": "Can I use a referral code if I have ordered before?",
-          "a": "Usually not. These first-box discounts are for new customers only — each offer page lists who qualifies."
+          "a": "Usually not. These first-order discounts are for new customers only — each offer page lists who qualifies."
         }
       ]
     },

@@ -103,6 +103,29 @@ const buildAssets = async (config, referrals) => {
 
 const outputFileFor = (pagePath) => (pagePath.endsWith('.html') ? pagePath : path.posix.join(pagePath, 'index.html'));
 
+/**
+ * Cloudflare static-asset response headers. HTML keeps the default revalidating cache so offer changes show at once;
+ * logos, fonts and images keep stable (unhashed) names, so they get a week plus background revalidation, not "immutable".
+ * The CSP here only carries header-only directives; the hash-based policy lives in each page's <meta>.
+ */
+export const headersFile = (basePath) => {
+  const rule = (pattern, headers) => [`${basePath}${pattern}`, ...headers.map((h) => `  ${h}`)].join('\n');
+  const longCache = 'Cache-Control: public, max-age=604800, stale-while-revalidate=2592000';
+  return `${[
+    rule('*', [
+      'Strict-Transport-Security: max-age=31536000',
+      'X-Content-Type-Options: nosniff',
+      'Referrer-Policy: strict-origin-when-cross-origin',
+      'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+      "Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
+      'X-Frame-Options: DENY',
+      'Cross-Origin-Opener-Policy: same-origin',
+    ]),
+    rule('sw.js', ['Cache-Control: no-cache']),
+    ...['fonts/*', 'logos/*', 'icons/*', 'og/*'].map((p) => rule(p, [longCache])),
+  ].join('\n')}\n`;
+};
+
 const manifest = (config) => ({
   name: config.name,
   short_name: config.shortName,
@@ -204,8 +227,7 @@ export const build = async ({
   files.set('changes.xml', changesFeed(config, cat));
   files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(config.siteUrl, 'sitemap.xml')}\n`);
   files.set('llms.txt', llmsTxt(config, cat));
-  files.set('.nojekyll', '');
-  if (config.cname) files.set('CNAME', `${config.cname}\n`);
+  files.set('_headers', headersFile(config.basePath));
 
   const version = createHash('sha256');
   for (const [name, content] of [...files].sort(([a], [b]) => a.localeCompare(b))) version.update(name).update(content);
