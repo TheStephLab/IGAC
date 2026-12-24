@@ -70,13 +70,16 @@ ${page.jsonLd && html`<script type="application/ld+json">${raw(serializeJsonLd(p
 <header class="site-header">
 <div class="wrap">
 <a class="brand" href="${href('')}" aria-label="${config.name} — home">${raw(markSvg())}<span>${config.name}</span></a>
+${searchNavLink(basePath)}
+<button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="menu-top" d="M4 8h16"/><path class="menu-bottom" d="M4 16h16"/></svg></button>
+<div class="site-menu" id="site-menu" popover>
 <nav class="nav" aria-label="Main">
 <a href="${href('#offers')}">Offers</a>
 <a href="${href('changes/')}">Changes</a>
 <a href="${href('#faq')}">FAQ</a>
-${searchNavLink(basePath)}
 </nav>
-${themeSwitch()}
+<div class="menu-theme"><span class="menu-label" aria-hidden="true">Theme</span>${themeSwitch()}</div>
+</div>
 </div>
 </header>
 <main id="main" tabindex="-1">

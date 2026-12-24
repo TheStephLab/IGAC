@@ -57,6 +57,12 @@
     if (event.key === 'theme' || event.key === null) applyTheme(savedTheme());
   });
 
+  // The mobile menu is a native popover; close it once a link is chosen (in-page anchors wouldn't otherwise).
+  const menu = document.getElementById('site-menu');
+  menu?.addEventListener('click', (event) => {
+    if (event.target.closest('a') && menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+  });
+
   // Mobile sticky CTA: shown only once every in-page CTA has scrolled out of view above the viewport.
   const sticky = document.querySelector('[data-sticky-cta]');
   const anchors = [...document.querySelectorAll('[data-cta]')];
