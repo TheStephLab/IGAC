@@ -71,7 +71,7 @@ describe('renderDashboard', () => {
   it('shows totals and per-offer clicks', () => {
     const page = render();
     assert.match(page, /Offer clicks<\/dt>\s*<dd>8<\/dd>/);
-    assert.match(page, /<a href="\?days=30&amp;offer=gousto">Gousto<\/a><\/th>\s*<td>40<\/td>\s*<td>6<\/td>/);
+    assert.match(page, /<th scope="row">Gousto<\/th>\s*<td>40<\/td>\s*<td>6<\/td>/);
   });
 
   it('lists each click with a UK-local timestamp and a machine-readable time', () => {

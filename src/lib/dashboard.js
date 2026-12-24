@@ -136,7 +136,7 @@ export const renderDashboard = ({ summary, series, events, query, referrals, ema
     <div class="scroll"><table>
       <thead><tr><th scope="col">Offer</th><th scope="col">Page views</th><th scope="col">Clicks</th><th scope="col">Copies</th><th scope="col">Page CTR</th><th scope="col">Reward</th><th scope="col">Est. earnings*</th></tr></thead>
       <tbody>${summary.offers.map(
-        (o) => html`<tr><th scope="row"><a href="${link({ days: query.days, offer: o.slug })}">${o.name}</a></th><td>${o.pageViews}</td><td>${o.clicks}</td><td>${o.copies}</td><td>${pct(o.pageCtr)}</td><td>${gbp(o.value)}</td><td>${gbp(o.estimated)}</td></tr>`,
+        (o) => html`<tr><th scope="row">${o.name}</th><td>${o.pageViews}</td><td>${o.clicks}</td><td>${o.copies}</td><td>${pct(o.pageCtr)}</td><td>${gbp(o.value)}</td><td>${gbp(o.estimated)}</td></tr>`,
       )}</tbody>
     </table></div>
     <p class="note">* Assumes 10% of clicks and copies become a paid referral, valued at the £ amount in each “I get” headline. Check each provider’s referral dashboard for actual rewards.</p>
