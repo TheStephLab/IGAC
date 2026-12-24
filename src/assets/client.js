@@ -26,6 +26,37 @@
   for (const button of document.querySelectorAll('button[data-copy]')) button.hidden = false;
   for (const element of document.querySelectorAll('[data-enhance]')) element.hidden = false;
 
+  // Theme: the <head> boot script has already applied any saved choice before first paint; this keeps the
+  // switch, the browser chrome colour (theme-color) and other open tabs in step with it.
+  const root = document.documentElement;
+  const themeColours = [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => ({ meta, colour: meta.content }));
+  const savedTheme = () => {
+    try {
+      return localStorage.getItem('theme') || 'system';
+    } catch {
+      return 'system';
+    }
+  };
+  const applyTheme = (choice) => {
+    if (choice === 'light' || choice === 'dark') root.dataset.theme = choice;
+    else delete root.dataset.theme;
+    const forced = themeColours.find(({ meta }) => root.dataset.theme && meta.media.includes(root.dataset.theme));
+    for (const { meta, colour } of themeColours) meta.content = forced ? forced.colour : colour;
+    for (const radio of document.querySelectorAll('[data-theme-switch] input')) radio.checked = radio.value === (root.dataset.theme || 'system');
+  };
+  applyTheme(savedTheme());
+  document.querySelector('[data-theme-switch]')?.addEventListener('change', (event) => {
+    const choice = event.target.value;
+    try {
+      if (choice === 'system') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', choice);
+    } catch {}
+    applyTheme(choice);
+  });
+  addEventListener('storage', (event) => {
+    if (event.key === 'theme' || event.key === null) applyTheme(savedTheme());
+  });
+
   // Mobile sticky CTA: shown only once every in-page CTA has scrolled out of view above the viewport.
   const sticky = document.querySelector('[data-sticky-cta]');
   const anchors = [...document.querySelectorAll('[data-cta]')];

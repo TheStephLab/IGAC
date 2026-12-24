@@ -38,8 +38,10 @@
   color-scheme: light dark;
 }
 
+/* Dark tokens apply when the system prefers dark (unless the visitor chose light), or when they chose dark.
+   The two blocks below must stay identical — test/build.test.js checks they do. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #121116;
     --surface: #1a1920;
     --surface-2: #23212a;
@@ -54,6 +56,23 @@
     --paper-shadow: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.25)) drop-shadow(0 14px 18px rgb(0 0 0 / 0.45));
   }
 }
+:root[data-theme="dark"] {
+  --bg: #121116;
+  --surface: #1a1920;
+  --surface-2: #23212a;
+  --ink: #f3f1ee;
+  --muted: #aaa6b4;
+  --line: #2e2b35;
+  --accent: #5fd4bd;
+  --accent-ink: #08231e;
+  --accent-soft: #14302a;
+  --focus: #93b4ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --paper-shadow: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.25)) drop-shadow(0 14px 18px rgb(0 0 0 / 0.45));
+}
+/* Native controls, scrollbars and form fields follow the chosen theme too. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -98,7 +117,7 @@ ul, ol { padding-left: 1.25rem; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
 .brand svg { width: 2rem; height: 2rem; flex: none; }
-.nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.95rem; }
+.nav { display: flex; align-items: center; gap: 1.25rem; margin-inline-start: auto; font-size: 0.95rem; }
 .nav a { text-decoration: none; color: var(--muted); }
 .nav a:hover { color: var(--ink); text-decoration: underline; }
 .nav-search { display: inline-flex; align-items: center; gap: 0.35rem; }
@@ -108,6 +127,20 @@ ul, ol { padding-left: 1.25rem; }
 /* Comfortable (≥24px) tap targets for small text links. */
 .site-footer nav a, .crumbs a { display: inline-block; padding-block: 0.3rem; }
 .site-footer nav[aria-label="Topics"] a { color: var(--ink); font-weight: 600; }
+
+/* Theme switcher: native radios (arrow keys, form semantics) drawn as a three-icon segmented control. */
+.theme-switch { display: inline-flex; gap: 0.125rem; margin: 0; padding: 0.1875rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
+.theme-switch label { position: relative; display: block; cursor: pointer; }
+.theme-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.theme-switch svg {
+  display: block; width: 2rem; height: 2rem; padding: 0.4375rem; border-radius: 999px; color: var(--muted);
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: background-color 0.15s, color 0.15s;
+}
+.theme-switch label:hover svg { color: var(--ink); }
+.theme-switch input:checked + svg { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 0 0 1px var(--line); }
+.theme-switch input:focus-visible + svg { outline: 3px solid var(--focus); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .theme-switch svg { transition: none; } }
 
 /* Hero */
 .hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 3.5rem); }
@@ -221,7 +254,8 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 .copy[data-copied] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 
 /* Referral detail page */
-.crumbs ol { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+/* Baseline alignment: links carry tap-target padding that the separators and current page don't. */
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; list-style: none; padding: 0; margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
 .crumbs li + li::before { content: "/"; margin-right: 0.4rem; opacity: 0.6; }
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
@@ -381,6 +415,9 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 @media (max-width: 30rem) {
   .split { grid-template-columns: 1fr; }
   .nav { gap: 0.9rem; }
+  /* Brand and theme switch share the top row; the nav gets a full-width row of its own. */
+  .site-header .wrap { row-gap: 0; padding-block: 0.5rem 0.25rem; }
+  .site-header .nav { order: 1; flex-basis: 100%; margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -388,7 +425,7 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 }
 
 @media print {
-  .site-header nav, .copy, .skip, .search, .empty, .sticky-cta { display: none; }
+  .site-header nav, .theme-switch, .copy, .skip, .search, .empty, .sticky-cta { display: none; }
   .card { box-shadow: none; }
   .narrow:has(> .receipt) { filter: none; }
 }

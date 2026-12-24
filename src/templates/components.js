@@ -48,6 +48,21 @@ export const searchEmpty = () => html`<div class="empty" data-search-empty hidde
 export const searchNavLink = (basePath) =>
   html`<a class="nav-search" href="${sitePath(basePath, '#search')}" data-enhance hidden>${SEARCH_ICON}<span>Search</span></a>`;
 
+const THEME_OPTIONS = [
+  ['system', 'Match system', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
+  ['light', 'Light', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+  ['dark', 'Dark', '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>'],
+];
+
+/**
+ * Light / dark / system theme picker. Needs JavaScript (it persists to localStorage), so it ships hidden and
+ * client.js reveals it; without JS the site simply follows the system setting.
+ */
+export const themeSwitch = () => html`<fieldset class="theme-switch" data-theme-switch data-enhance hidden>
+<legend class="sr-only">Colour theme</legend>
+${THEME_OPTIONS.map(([value, label, icon]) => html`<label title="${label}"><input type="radio" name="theme" value="${value}"${value === 'system' ? ' checked' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${raw(icon)}</svg><span class="sr-only">${label}</span></label>`)}
+</fieldset>`;
+
 /**
  * The brand's logo tile, or a lettered fallback until a logo is added to src/assets/logos/.
  * Raster logos ship as 96/144px WebP with srcset; SVGs scale on their own.

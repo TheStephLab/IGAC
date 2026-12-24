@@ -95,7 +95,7 @@ export const generalFaqs = [
   },
   {
     q: 'Do you track me?',
-    a: 'No. This site has no cookies, analytics or ads. Clicking an offer takes you straight to the provider, which tracks the referral through the link itself and applies its own cookie policy. The privacy page has the details.',
+    a: 'Not personally. There are no cookies, ads or third-party trackers. The site counts page views and logs which offers are clicked, with the time, country and device type, but nothing that could identify you. Clicking an offer takes you straight to the provider, which tracks the referral through the link itself and applies its own cookie policy. The privacy page has the details.',
   },
 ];
 
@@ -195,7 +195,7 @@ export const homePage = (config, cat) => {
     [
       `Referral codes and invite links for ${listNames(names)}.`,
       'See exactly what you get — and what I get — before you sign up.',
-      'No cookies, no tracking.',
+      'No cookies, no ads.',
     ],
     DESCRIPTION_MAX,
   );
@@ -716,26 +716,27 @@ export const privacyPage = (config, cat) => {
   const trail = [HOME, { name: 'Privacy & cookies', path }];
   const title = `Privacy & Cookie Policy | ${config.name}`;
   const description =
-    'How this referral site handles your privacy: no cookies or tracking scripts, just anonymous counts of visits and offer clicks. Providers set their own cookies.';
+    'How this referral site handles your privacy: no cookies or tracking scripts, just anonymous visit counts and offer click logs. Providers set their own cookies.';
   const issues = `${config.repoUrl}/issues`;
 
   const body = html`${crumbs(basePath, trail)}
 <article class="narrow prose">
 <header class="detail-hero">
 <h1>Privacy &amp; cookies</h1>
-<p class="lede">The short version: this site sets no cookies and runs no advertising or third-party tracking scripts. It keeps anonymous, aggregate counts of page views and offer clicks — nothing that could identify you.</p>
+<p class="lede">The short version: this site sets no cookies and runs no advertising or third-party tracking scripts. It counts page views and logs offer clicks anonymously — nothing that could identify you.</p>
 <p class="updated">Last updated <time datetime="${PRIVACY_UPDATED}">${formatDate(PRIVACY_UPDATED, config.locale)}</time>.</p>
 </header>
 <h2>Cookies on this site</h2>
-<p>None. ${config.name} doesn’t set or read cookies, and there are no third-party scripts, embeds, fonts or pixels that could set them. Because nothing is stored for tracking, there is no cookie banner to dismiss — your choice about cookies is made on each provider’s site.</p>
-<h2>Anonymous visit and click counts</h2>
+<p>None. ${config.name} doesn’t set or read cookies, and there are no third-party scripts, embeds, fonts or pixels that could set them. Because nothing is stored for tracking, there is no cookie banner to dismiss — your choice about cookies is made on each provider’s site. (The only cookie involved is my own sign-in to the site’s private statistics page; visitors never have it.)</p>
+<h2>Anonymous visit and click statistics</h2>
 <p>To see which offers are useful, the site adds one to a daily tally when a page is viewed and when an offer’s “Get offer” or copy button is used. Each tally records only:</p>
 <ul>
 <li>the date, the page and which offer was clicked or copied;</li>
 <li>the website that linked you here (just its domain, such as google.com) or the campaign name in a link’s <code>utm_source</code>;</li>
 <li>your country, and whether you are on a phone, tablet or computer.</li>
 </ul>
-<p>There are no cookies, no device fingerprinting and no visitor IDs, so visits can’t be linked together or to you. Your IP address is used for a moment to stop the counter being spammed, then discarded — it is never stored. The counts are kept in a Cloudflare D1 database that only I can read, and no third-party analytics service is involved.</p>
+<p>Offer clicks and copies are also logged individually, so I can see when each offer was used. Each entry holds the time, which offer, the page, your country and device type — and nothing else. These statistics are kept indefinitely.</p>
+<p>There are no cookies, no device fingerprinting and no visitor IDs, so visits and clicks can’t be linked together or to you. Your IP address is used for a moment to stop the counter being spammed, then discarded — it is never stored. The statistics are kept in a Cloudflare D1 database that only I can read, and no third-party analytics service is involved.</p>
 <p>If your browser sends a <a href="https://globalprivacycontrol.org/" rel="noopener">Global Privacy Control</a> signal, nothing is counted at all.</p>
 <h2>When you use a referral link</h2>
 <p>Clicking “Get offer” (or scanning a QR code) takes you to the provider’s own website. The link carries my referral ID so the provider — or the referral platform they use, such as Mention Me — can credit the referral. From that point their privacy and cookie policies apply, and they may ask for your cookie consent. You can accept or decline cookies there as you would on any site.</p>
@@ -744,7 +745,7 @@ export const privacyPage = (config, cat) => {
 <h2>What I find out about referrals</h2>
 <p>Some providers tell me when a referral completes, and a few show the referred person’s first name in their app. I don’t receive your contact details or account information, and I never sell or share anything a provider tells me.</p>
 <h2>Data stored on your device</h2>
-<p>To make the site fast and usable offline, a service worker keeps a copy of the pages and images you visit in your browser’s cache. It contains no personal data, and you can remove it at any time by clearing this site’s data in your browser settings.</p>
+<p>To make the site fast and usable offline, a service worker keeps a copy of the pages and images you visit in your browser’s cache. If you pick a light or dark theme, that choice is saved in your browser’s local storage (choosing “match system” removes it). Neither contains personal data or is sent anywhere, and you can remove both at any time by clearing this site’s data in your browser settings.</p>
 <h2>Hosting</h2>
 <p>The site is hosted on Cloudflare Workers. Like any web host, Cloudflare processes technical information such as IP addresses to deliver the site and protect it from attacks — see the <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare Privacy Policy</a>. I don’t keep request logs — only error messages from the site’s own code.</p>
 <h2>Contact</h2>

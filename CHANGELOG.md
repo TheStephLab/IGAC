@@ -10,6 +10,9 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 - The old GitHub Pages address now hosts a redirect shell (`npm run build:redirect-shell`). Every page carries a canonical link and an instant redirect to igac.co.uk, the 404 page forwards any other path, and a replacement service worker clears the old offline cache.
 - Cookieless, first-party click analytics. A `sendBeacon` call records views, offer clicks and code copies, and honours Global Privacy Control. The Worker drops bots and cross-origin requests, rate-limits in memory, and stores only daily aggregate counters in Cloudflare D1. `npm run stats` prints a private report with click-through rates, traffic sources and estimated earnings per offer.
 - Cloudflare Worker Previews for pull requests, with the URL commented on the PR and the preview deleted on close.
+- A private analytics dashboard at `/stats/`, behind Cloudflare Access (the Worker also verifies the Access token itself). It shows totals, a daily chart, clicks per offer with estimated earnings, traffic sources, devices and countries, plus a timestamped log of the latest clicks and copies with a CSV export. It has no JavaScript and is never cached or indexed. Configure it with the `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` Worker variables.
+- A timestamped click log: each offer click or code copy is stored with its time, offer, page, country and device type (`migrations/0002_events.sql`). The owner's own clicks are skipped while signed in to Access.
+- A light / dark / system theme switcher in the header. It follows the system setting by default, remembers a choice per device and is applied before first paint.
 - Naked Wines (£80 off your first case), in the renamed "Food, drink & pets" hub.
 - Topic hub pages (`/money/`, `/home-and-utilities/`, `/food-and-pets/`, `/sell-and-earn/`) and a TopCashback vs Quidco comparison, defined in `src/data/hubs.json`. Every offer belongs to one hub, and hubs are linked from the home page, breadcrumbs and every footer.
 - A reward-changes log (`/changes/`) and Atom feed (`changes.xml`), plus "Latest reward changes" on the home page.
@@ -23,7 +26,8 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 
 ### Changed
 
-- The privacy policy now describes the anonymous visit and click counts and names Cloudflare as the host.
+- The privacy policy now describes the anonymous visit and click counts, the anonymous click log and the theme preference stored on your device, and names Cloudflare as the host.
+- `robots.txt` now keeps Googlebot-Image out of the whole site and disallows `/stats/` for all crawlers.
 - Deploys go to Cloudflare instead of GitHub Pages. The `CNAME` repository variable is no longer used.
 - Logos are resized to 96 px and 144 px WebP with `srcset`, cutting their weight by 60–75%.
 - The service worker precaches only the app shell. Logos and the font are cached in the background, and skipped when Save-Data is on.
@@ -31,6 +35,10 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 - The tap targets on footer and breadcrumb links are larger, and the offer hero and receipt are tighter on phones, so the CTA sits above the fold.
 - Referral data moved from `src/referrals.js` to `src/data/referrals.json`, so it can be updated automatically. `src/referrals.js` now loads and documents it.
 - GitHub Actions bumped to their Node 24 releases.
+
+### Fixed
+
+- Breadcrumb items now share a baseline, so "Home" lines up with the separator and the current page.
 
 ### Removed
 

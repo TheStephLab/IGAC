@@ -90,7 +90,7 @@ const buildAssets = async (config, referrals) => {
   // Hash-based CSP: only the exact inline style/scripts shipped here may run.
   const csp = [
     "default-src 'self'",
-    `script-src 'self' ${cspHash(js)} ${cspHash(speculation)}`,
+    `script-src 'self' ${cspHash(THEME_BOOT)} ${cspHash(js)} ${cspHash(speculation)}`,
     `style-src ${cspHash(css)}`,
     "img-src 'self' data:",
     "worker-src 'self'",
@@ -98,10 +98,27 @@ const buildAssets = async (config, referrals) => {
     "form-action 'none'",
     "object-src 'none'",
   ].join('; ');
-  return { css, js, speculation, csp, font: FONT.path };
+  return { css, js, speculation, csp, themeBoot: THEME_BOOT, font: FONT.path };
 };
 
 const outputFileFor = (pagePath) => (pagePath.endsWith('.html') ? pagePath : path.posix.join(pagePath, 'index.html'));
+
+/**
+ * Logos, QR codes and social cards stay out of Google Images; every page is crawlable except the private
+ * stats dashboard (which Cloudflare Access protects anyway — robots.txt is advisory and public).
+ */
+export const robotsTxt = ({ basePath, siteUrl }) => `User-agent: Googlebot-Image
+Disallow: ${basePath}
+
+User-agent: *
+Disallow: ${basePath}stats/
+
+Sitemap: ${absoluteUrl(siteUrl, 'sitemap.xml')}
+`;
+
+/** Runs before first paint so a saved light/dark choice never flashes the system theme. Hashed into the CSP. */
+const THEME_BOOT =
+  "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}";
 
 /**
  * Cloudflare static-asset response headers. HTML keeps the default revalidating cache so offer changes show at once;
@@ -225,7 +242,7 @@ export const build = async ({
   const indexable = pages.filter((p) => p.lastmod);
   files.set('sitemap.xml', buildSitemap(indexable.map((p) => ({ loc: absoluteUrl(config.siteUrl, p.path), lastmod: p.lastmod }))));
   files.set('changes.xml', changesFeed(config, cat));
-  files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(config.siteUrl, 'sitemap.xml')}\n`);
+  files.set('robots.txt', robotsTxt(config));
   files.set('llms.txt', llmsTxt(config, cat));
   files.set('_headers', headersFile(config.basePath));
 

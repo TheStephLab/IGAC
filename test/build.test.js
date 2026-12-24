@@ -132,6 +132,37 @@ describe('build output', () => {
     }
   });
 
+  it('keeps images out of Google Images and the private stats dashboard out of every crawler', async () => {
+    const robots = await readFile(path.join(outDir, 'robots.txt'), 'utf8');
+    const groups = Object.fromEntries(
+      robots.split(/\n\s*\n/).filter((g) => g.includes('User-agent:')).map((g) => {
+        const lines = g.split('\n').filter((l) => l && !l.startsWith('#'));
+        return [lines[0].replace('User-agent:', '').trim(), lines.slice(1)];
+      }),
+    );
+    assert.deepEqual(groups['Googlebot-Image'], [`Disallow: ${BASE}`]);
+    assert.deepEqual(groups['*'], [`Disallow: ${BASE}stats/`]);
+    assert.ok(robots.includes(`Sitemap: ${SITE_URL}sitemap.xml`));
+  });
+
+  it('offers a light / dark / system theme switch that defaults to the system setting', async () => {
+    const css = await readFile(path.join(process.cwd(), 'src/assets/styles.css'), 'utf8');
+    const block = (selector) => css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)[1].replace(/\s+/g, ' ').trim();
+    assert.equal(block(':root:not([data-theme="light"])'), block(':root[data-theme="dark"]'), 'dark token blocks have drifted');
+    for (const name of pagePaths) {
+      const doc = page(name);
+      const control = doc.match(/<fieldset class="theme-switch"[^>]*>(.*?)<\/fieldset>/s);
+      assert.ok(control, `${name} has no theme switch`);
+      assert.ok(/data-enhance hidden/.test(control[0]), `${name} theme switch must stay hidden until JS runs`);
+      const options = [...control[1].matchAll(/<input type="radio" name="theme" value="(\w+)"( checked)?>/g)];
+      assert.deepEqual(options.map((o) => o[1]), ['system', 'light', 'dark']);
+      assert.deepEqual(options.filter((o) => o[2]).map((o) => o[1]), ['system']);
+      // The saved choice must be applied in <head>, before the first paint, to avoid a flash of the wrong theme.
+      const head = doc.slice(0, doc.indexOf('<style>'));
+      assert.match(head, /<script>[^<]*localStorage[^<]*dataset\.theme[^<]*<\/script>/, `${name} theme boot script`);
+    }
+  });
+
   it('lists every indexable page in the sitemap with lastmod', async () => {
     const xml = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
     assert.ok(xml.includes(`<loc>${SITE_URL}</loc>`));
@@ -288,7 +319,7 @@ describe('search', () => {
   });
 
   it('inlines the search library into the shipped client script', () => {
-    const script = page('index.html').match(/<script>(.*?)<\/script>/s)[1];
+    const script = [...page('index.html').matchAll(/<script>(.*?)<\/script>/gs)].at(-1)[1];
     for (const fn of ['normaliseSearch', 'isNearMatch', 'scoreSearch']) assert.ok(script.includes(`function ${fn}(`), fn);
     assert.ok(!script.includes('@search-lib'));
   });

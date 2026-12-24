@@ -17,8 +17,14 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // The private dashboard is rendered by the Worker (behind Cloudflare Access), never served as a static file.
+    // Once this list exists, unlisted non-GET requests get a 405 from the assets layer, so the beacon is listed too.
+    "run_worker_first": ["/e", "/stats", "/stats/*"]
   },
+  // ACCESS_TEAM_DOMAIN and ACCESS_AUD for /stats/ are set in the dashboard (Worker > Settings > Variables and Secrets);
+  // keep them across deploys instead of wiping variables that aren't in this file.
+  "keep_vars": true,
   // Aggregate, cookieless click analytics (see src/lib/analytics.js and `npm run stats`).
   "d1_databases": [
     {
