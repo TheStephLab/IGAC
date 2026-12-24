@@ -76,7 +76,8 @@
 
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 1rem; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 6.5rem; -webkit-tap-highlight-color: transparent; }
+a, button, input, label, summary { touch-action: manipulation; }
 body {
   margin: 0;
   font: 1rem/1.6 var(--font);
@@ -105,7 +106,7 @@ ul, ol { padding-left: 1.25rem; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .skip {
-  position: absolute; left: 1rem; top: -4rem; z-index: 10;
+  position: absolute; left: 1rem; top: -4rem; z-index: 30;
   background: var(--ink); color: var(--bg); padding: 0.6rem 1rem; border-radius: var(--radius-sm);
 }
 .skip:focus { top: 1rem; }
@@ -113,7 +114,13 @@ ul, ol { padding-left: 1.25rem; }
 [hidden] { display: none !important; }
 
 /* Header & footer */
-.site-header { border-bottom: 1px solid var(--line); }
+/* Sticky, frosted header: navigation stays in reach on long lists without hiding the page behind a solid bar. */
+.site-header {
+  position: sticky; top: 0; z-index: 15; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header { background: var(--bg); } }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
 .brand svg { width: 2rem; height: 2rem; flex: none; }
@@ -145,7 +152,7 @@ ul, ol { padding-left: 1.25rem; }
 /* Hero */
 .hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 3.5rem); }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600;
+  display: inline-block; font-size: 0.85rem; font-weight: 600; line-height: 1.4; text-wrap: balance;
   color: var(--accent); background: var(--accent-soft); padding: 0.3rem 0.75rem; border-radius: 999px; margin-bottom: 1.25rem;
 }
 .lede { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); color: var(--muted); max-width: 40rem; }
@@ -186,7 +193,8 @@ ul, ol { padding-left: 1.25rem; }
 
 /* Offer grid & cards */
 .section { padding: clamp(2rem, 5vw, 3.5rem) 0; }
-.section-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.section-head h2 { margin: 0; }
 .section-head p { margin: 0; }
 .grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); padding: 0; margin: 0; list-style: none; }
 .card {
@@ -209,6 +217,8 @@ ul, ol { padding-left: 1.25rem; }
 /* Brand logo tiles: a hairline keeps light logos (e.g. on white) defined against the page. */
 img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127 / 0.22); outline-offset: -1px; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; }
+/* Off-screen cards skip layout and paint until scrolled near: the full list is long on phones. */
+.grid > li { content-visibility: auto; contain-intrinsic-size: auto 30rem; }
 
 /* Search */
 .search { display: block; margin-bottom: 1.5rem; }
@@ -252,6 +262,9 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 }
 .copy:hover { background: var(--surface-2); }
 .copy[data-copied] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+/* In offer lists the copy button always sits on its own line, so cards line up whatever the code/label length. */
+.card .code { display: grid; grid-template-columns: auto 1fr; align-items: baseline; }
+.card .code .copy { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
 
 /* Referral detail page */
 /* Baseline alignment: links carry tap-target padding that the separators and current page don't. */
@@ -414,10 +427,42 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 
 @media (max-width: 30rem) {
   .split { grid-template-columns: 1fr; }
-  .nav { gap: 0.9rem; }
+  .card .split { grid-template-columns: 1fr 1fr; }
+  .nav { gap: 0.25rem 1.1rem; }
+  .nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   /* Brand and theme switch share the top row; the nav gets a full-width row of its own. */
-  .site-header .wrap { row-gap: 0; padding-block: 0.5rem 0.25rem; }
+  .site-header .wrap { row-gap: 0; min-height: 0; padding-top: 0.5rem; }
   .site-header .nav { order: 1; flex-basis: 100%; margin: 0; }
+  .theme-switch svg { width: 2.25rem; height: 2.25rem; padding: 0.5625rem; }
+  .hero { padding-block: 1.75rem 0.75rem; }
+  .hero .lede { font-size: 1.05rem; }
+  /* Denser cards: the reward panels sit side by side and both actions fill the row. */
+  .card { padding: 1.15rem; gap: 0.85rem; }
+  .card .actions .btn { flex: 1 1 0; }
+  .section { padding-block: 1.75rem; }
+  .site-footer { margin-top: 3rem; }
+  .search-field input { font-size: 1rem; }
+}
+/* Phones: comparison tables become one stacked card per offer instead of scrolling sideways. */
+@media (max-width: 40rem) {
+  .table-wrap:has(> .compare:not(.compare-vs)) { overflow: visible; border: 0; background: none; }
+  .compare:not(.compare-vs) { min-width: 0; }
+  .compare:not(.compare-vs) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .compare:not(.compare-vs), .compare:not(.compare-vs) tbody, .compare:not(.compare-vs) tr { display: block; }
+  .compare:not(.compare-vs) tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 1rem; margin-bottom: 0.75rem; padding: 0.9rem 1rem;
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius-sm);
+  }
+  .compare:not(.compare-vs) tbody th, .compare:not(.compare-vs) td { display: block; padding: 0; border: 0; }
+  .compare:not(.compare-vs) tbody th { grid-column: 1 / -1; font-size: 1.05rem; }
+  .compare:not(.compare-vs) tbody th a { display: inline-block; padding-block: 0.3rem; }
+  .compare:not(.compare-vs) td::before {
+    content: attr(data-label); display: block; font: 700 0.68rem/1.6 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  .compare:not(.compare-vs) td:last-child { grid-column: 1 / -1; }
+  .compare-vs { min-width: 0; }
+  .compare-vs thead td { width: 6.5rem; }
+  .compare-vs th, .compare-vs td { padding: 0.7rem 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

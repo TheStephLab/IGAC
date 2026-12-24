@@ -4,6 +4,16 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed
+
+- Every offer now states an exact reward ("50% off your first box", "£15 in Vinted vouchers"). The validator rejects hedged or catch-all wording such as "up to", "around" or "discount on your first box", and the daily checker's prompt asks for exact figures.
+- On offer cards, the Copy / Copy link button sits on its own line beneath the code.
+- Better mobile layout: a sticky frosted header, a single-line eyebrow badge, tighter spacing, more compact cards with full-width action buttons, comparison tables that stack into cards, larger tap targets, and `content-visibility` on card grids.
+
+### Removed
+
+- Airbnb. It has no fixed referral reward, and its terms don't allow referral links on commercial sites. `/airbnb/` now 301-redirects to `/sell-and-earn/` through a generated `_redirects` file.
+
 ### Added
 
 - The site now lives at **<https://igac.co.uk/>**. It's served by a Cloudflare Worker with static assets (`wrangler.jsonc`), with security and cache headers generated into `_headers`. `www.igac.co.uk` 301-redirects to the apex through a tiny second Worker (`wrangler.www.jsonc`).

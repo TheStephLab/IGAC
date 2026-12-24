@@ -178,6 +178,26 @@ describe('referral data', () => {
     assert.ok(findReferralProblems([unordered]).some((p) => p.includes('newest-first')));
     assert.ok(findReferralProblems([{ ...r, lastChanged: '2099-01-01' }]).some((p) => p.includes('after lastChecked')));
   });
+
+  it('rejects vague reward wording so headlines always state the exact offer', () => {
+    const r = referrals[0];
+    const withHeadlines = (youGet, iGet, extra = {}) => ({
+      ...r,
+      ...extra,
+      youGet: { ...r.youGet, headline: youGet },
+      iGet: { ...r.iGet, headline: iGet },
+      history: [{ date: r.lastChecked, youGet, iGet }],
+    });
+    for (const vague of ['Up to £50 cash', 'Gousto credit (around £20)', 'Discount on your first box', 'Roughly £5', 'Approx. 20% off', 'The same cash bonus as you']) {
+      const problems = findReferralProblems([withHeadlines(vague, '£10 credit')]);
+      assert.ok(problems.some((p) => p.includes('youGet.headline must state the exact offer')), vague);
+    }
+    assert.ok(
+      findReferralProblems([withHeadlines('£10 off', '£10 credit', { tagline: 'Up to £10 off' })]).some((p) => p.includes('tagline must state the exact offer')),
+    );
+    assert.deepEqual(findReferralProblems([withHeadlines('50% off your first box', '£20 Gousto credit')]), []);
+    assert.deepEqual(findReferralProblems([withHeadlines('Standard pricing — no extra discount', '20% of your first purchase as credit')]), []);
+  });
 });
 
 describe('hub data', () => {

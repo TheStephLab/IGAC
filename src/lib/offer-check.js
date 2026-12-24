@@ -150,6 +150,7 @@ export const buildMessages = (referral, sourceText) => [
       '- "evidence" holds 1-3 short quotes (under 200 characters each), copied character-for-character from the SOURCE TEXT, that state the rewards.',
       '- Only when a side is "changed", "edits" rewrites every listed website field whose facts are now wrong, including amounts mentioned in the tagline, title hook, summary, steps, terms, FAQs and keywords. Keep the existing tone, structure and British English, keep headlines under 70 characters and any titleHook under 35 characters, and change nothing that is still correct. Otherwise "edits" is empty.',
       '- Each edit has a "path" copied exactly from WEBSITE FIELDS and the complete new plain-text "value" (no HTML, no links). Every figure you write must appear in the SOURCE TEXT.',
+      '- Headlines state the exact offer with its figure, e.g. "50% off your first box" or "£20 credit". Never write "up to", "around", "approximately", "the same" or catch-alls like "a discount on your first box"; if the source only gives a range or tiers, list them ("£5, £10 or £20").',
       'Reply with JSON only.',
     ].join('\n'),
   },

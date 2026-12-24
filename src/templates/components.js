@@ -35,7 +35,7 @@ export const searchBox = (listId) => html`<search class="search" id="search" dat
 <form class="search-field">
 <label for="q" class="sr-only">Search referral offers</label>
 ${SEARCH_ICON}
-<input type="search" id="q" name="q" placeholder="Search by name, category or reward" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="${listId}">
+<input type="search" id="q" name="q" placeholder="Search offers or rewards" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="${listId}">
 <kbd class="search-key" aria-hidden="true">/</kbd>
 </form>
 </search>`;
@@ -141,7 +141,7 @@ export const compareTable = (referrals, basePath, { labelledBy, caption }) => ht
 <caption class="sr-only">${caption}</caption>
 <thead><tr><th scope="col">Offer</th><th scope="col">You get</th><th scope="col">I get</th><th scope="col">Code</th></tr></thead>
 <tbody>${referrals.map(
-  (r) => html`<tr class="${brandClass(r)}"><th scope="row"><a href="${sitePath(basePath, `${r.slug}/`)}">${r.name}</a></th><td>${r.youGet.headline}</td><td>${r.iGet.headline}</td><td>${r.code ? html`<code>${r.code}</code>` : html`<span class="muted">Link only</span>`}</td></tr>`,
+  (r) => html`<tr class="${brandClass(r)}"><th scope="row"><a href="${sitePath(basePath, `${r.slug}/`)}">${r.name}</a></th><td data-label="You get">${r.youGet.headline}</td><td data-label="I get">${r.iGet.headline}</td><td data-label="Code">${r.code ? html`<code>${r.code}</code>` : html`<span class="muted">Link only</span>`}</td></tr>`,
 )}</tbody>
 </table>
 </div>`;

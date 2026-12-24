@@ -145,6 +145,16 @@ describe('build output', () => {
     assert.ok(robots.includes(`Sitemap: ${SITE_URL}sitemap.xml`));
   });
 
+  it('permanently redirects retired offers to their hub without shadowing a live page', async () => {
+    const rules = (await readFile(path.join(outDir, '_redirects'), 'utf8')).trim().split('\n').map((l) => l.split(' '));
+    assert.ok(rules.some(([from, to, code]) => from === `${BASE}airbnb/*` && to === `${BASE}sell-and-earn/` && code === '301'));
+    const live = new Set(referrals.map((r) => r.slug));
+    for (const [from, to] of rules) {
+      assert.ok(!live.has(from.slice(BASE.length).split('/')[0]), `${from} is a live offer`);
+      assert.ok(existsSync(path.join(outDir, to.slice(BASE.length), 'index.html')), `${to} exists`);
+    }
+  });
+
   it('offers a light / dark / system theme switch that defaults to the system setting', async () => {
     const css = await readFile(path.join(process.cwd(), 'src/assets/styles.css'), 'utf8');
     const block = (selector) => css.slice(css.indexOf(selector)).match(/\{([^}]*)\}/)[1].replace(/\s+/g, ' ').trim();
@@ -311,7 +321,7 @@ describe('search', () => {
     assert.equal(find('recipe')[0], 'Gousto');
     assert.equal(find('STEPH45479462')[0], 'Gousto');
     assert.equal(find('isa')[0], 'AJ Bell');
-    assert.equal(find('host my home')[0], 'Airbnb');
+    assert.equal(find('wine')[0], 'Naked Wines');
     assert.deepEqual(find('cashback').slice(0, 2).sort(), ['Quidco', 'TopCashback']);
     assert.ok(find('£50').includes('Octopus Energy') && find('£50').includes('Motorway'));
     assert.equal(find('referral code').length, referrals.length);
@@ -382,9 +392,12 @@ describe('reward changes', () => {
   });
 
   it('shows each change with the old reward struck through, on the changes page and the home page', () => {
+    const home = page('index.html');
+    assert.equal(home.match(/<li class="change brand-/g)?.length, Math.min(4, changed.length), 'home shows the four latest changes');
     for (const name of ['changes/index.html', 'index.html']) {
       for (const r of changed) {
         const item = page(name).match(new RegExp(`<li class="change brand-${r.slug}">.*?</li>`, 's'))?.[0];
+        if (name === 'index.html' && !item) continue;
         assert.ok(item, `${name} lists the ${r.slug} change`);
         const [, previous] = r.history;
         const old = previous.youGet !== r.youGet.headline ? previous.youGet : previous.iGet;
