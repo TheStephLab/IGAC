@@ -2,8 +2,11 @@ import { normaliseSiteUrl } from './lib/url.js';
 
 const DEFAULT_SITE_URL = 'http://localhost:8080/';
 
+/** The live site. `npm run build -- --production` (and `npm run deploy`) build for this unless SITE_URL is set. */
+export const PRODUCTION_SITE_URL = 'https://igac.co.uk/';
+
 /**
- * Site-wide settings. `SITE_URL` (e.g. https://thestephlab.github.io/IGAC/ or a custom domain)
+ * Site-wide settings. `SITE_URL` (e.g. https://igac.co.uk/, or a sub-path such as https://example.github.io/IGAC/)
  * controls canonical URLs and the base path used for every internal link.
  */
 export const getConfig = (env = process.env) => {
@@ -24,7 +27,7 @@ export const getConfig = (env = process.env) => {
     tagline: 'Honest referral codes — see exactly what you get, and what I get.',
     repoUrl: 'https://github.com/TheStephLab/IGAC',
     theme: { light: '#faf8f5', dark: '#121116', accent: '#0d6b5c' },
-    /** Optional custom domain written to CNAME for GitHub Pages (e.g. "referrals.example.com"). */
-    cname: env.CNAME || '',
+    /** Cookieless click analytics beacon — on only for the production Cloudflare deploy (ANALYTICS=1). */
+    analytics: env.ANALYTICS === '1',
   };
 };

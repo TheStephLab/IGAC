@@ -2,27 +2,38 @@
 
 My personal referral codes, with full transparency on what you get and what I get.
 
-A tiny, fast, static site: every offer gets its own SEO-optimised page, and every page is plain pre-rendered HTML with no frameworks, cookies or trackers.
+Live at **<https://igac.co.uk/>**. A tiny, fast, static site served from Cloudflare's edge: every offer gets its own SEO-optimised page, and every page is plain pre-rendered HTML with no frameworks, cookies or third-party trackers. A few lines of first-party code count anonymous visits and offer clicks (see [Analytics](#analytics)).
 
 ## What you get out of the box
 
-- **Pre-rendered HTML** for the home page, one page per service (`/gousto/`, `/monzo/` …), a privacy & cookie policy (`/privacy/`) and a 404 page. Each page inlines its critical CSS, so it is ~8 kB gzipped and needs no render-blocking requests.
+- **Pre-rendered HTML** for:
+  - the home page
+  - one page per service (`/gousto/`, `/monzo/` …)
+  - topic hubs (`/money/`, `/food-and-pets/` …) and head-to-head comparisons (`/topcashback-vs-quidco/`)
+  - a reward-changes log (`/changes/`)
+  - a privacy & cookie policy (`/privacy/`) and a 404 page
+
+  Each page inlines its critical CSS, so it needs no render-blocking requests.
 - **SEO**:
   - unique titles kept to about 60 characters and sentence-aware descriptions of about 160 characters, generated from the data
   - canonical and hreflang tags, Open Graph and Twitter cards
   - per-page 1200×630 social images, rendered at build time
   - JSON-LD (`WebSite`, `Person`, `CollectionPage`/`ItemList`, `FAQPage`, `BreadcrumbList`, `HowTo`)
-  - `sitemap.xml` with `lastmod`, plus `robots.txt` and `llms.txt`
+  - `sitemap.xml` with `lastmod` set to when each offer's rewards last changed, plus `robots.txt` and `llms.txt`
+  - topic hubs and comparisons that interlink every offer, linked from every footer
+  - an Atom feed of reward changes (`changes.xml`), advertised on every page
 - **Compliance**:
   - referral links use `rel="sponsored"`
-  - every offer shows "You get" next to "I get", with a last-checked date
+  - every offer shows "You get" next to "I get", with last-checked and last-changed dates and a dated reward history
   - a privacy & cookie policy (no cookies here; providers apply their own), which some programmes, such as TopCashback, require before you promote a link on your own site. Update `PRIVACY_UPDATED` in `src/templates/pages.js` whenever you change its wording.
 - **QR codes**: every offer page has a QR code for its referral link, so desktop visitors can open it on their phone. The codes are generated at build time as inline SVG, with no runtime JavaScript. They use error-correction level H, rounded finder eyes, ink tinted with the brand colour (darkened to at least 7:1 contrast on white) and the brand logo in the centre. A test scans every shipped code with jsQR to confirm it decodes to the exact referral URL.
+- **Design**: each offer is a brand-tinted "receipt" (you get / I get, a cut-here code and the CTA) set in a self-hosted [Young Serif](https://github.com/noirblancrouge/YoungSerif) display face. On phones, a sticky "Get offer" bar appears once you scroll past the receipt.
 - **Performance & resilience**:
   - a hash-based Content Security Policy
   - Speculation Rules prerendering for instant navigation
+  - logos resized to 96/144 px WebP with `srcset`, and a 21 kB WOFF2 display font that is preloaded with `font-display: optional` and a metric-matched fallback, so it never shifts the layout
   - an installable PWA manifest
-  - a service worker that serves network-first pages and keeps the site working offline
+  - a service worker that serves network-first pages and keeps the site working offline. It precaches only the shell; logos and the font are cached too unless the visitor has Save-Data on.
 - **Accessibility**:
   - semantic landmarks and a skip link
   - visible focus styles
@@ -40,7 +51,7 @@ The home page and 404 page have a search box that filters and ranks the offer ca
 - **Shortcuts**:
   - press <kbd>/</kbd> to focus the box and <kbd>Esc</kbd> to clear it
   - the header "Search" link jumps to it from any page
-- **Shareable**: the query is mirrored to `?q=`, so `/?q=vpn` deep-links to the results. The homepage advertises this to search engines as a `WebSite` `SearchAction`.
+- **Shareable**: the query is mirrored to `?q=`, so `/?q=vpn` deep-links to the results. (Google retired the sitelinks search box in 2024, so the site no longer advertises a `SearchAction`.)
 
 The ranking logic lives in [`src/lib/search.js`](src/lib/search.js) and is unit-tested in Node. The build inlines the same functions into the page script, so the tests and the browser run identical code.
 
@@ -66,20 +77,33 @@ Add an object to [`src/data/referrals.json`](src/data/referrals.json). [`src/ref
   terms: ['New customers only', '…'],
   faqs: [{ q: 'Question?', a: 'Answer.' }],
   lastChecked: '2026-12-23',       // keep this honest — it is shown on the page
+  lastChanged: '2026-12-23',       // when You get / I get last changed (drives sitemap lastmod)
+  history: [{ date: '2026-12-23', youGet: '£20 bonus', iGet: '£20 bonus' }], // newest first; [0] matches the headlines
   keywords: ['optional', 'extra keywords'], // also boosts on-site search
   titleHook: 'Short Title Hook',   // optional; used if the headline makes the title too long
   sources: ['https://example.com/refer-a-friend'], // optional; official pages the daily offer check reads
 }
 ```
 
+The `category` must belong to a hub in [`src/data/hubs.json`](src/data/hubs.json). The build fails until it does, so every offer is reachable from a topic page. When you change a headline by hand, add a new entry to the front of `history` and update `lastChanged`; the offer check does this for you.
+
 Open a pull request to `main`. When it merges, the site rebuilds and deploys itself.
+
+### Topic hubs and comparisons
+
+[`src/data/hubs.json`](src/data/hubs.json) defines:
+- `hubs`: topic pages such as `/money/`. Each one lists the `categories` it covers and has its own `h1`, `intro` and `faqs`. Every referral category must be in exactly one hub.
+- `comparisons`: head-to-head pages such as `/topcashback-vs-quidco/`, naming two `offers` (by slug), the `hub` they belong to, an `intro` and `faqs`.
+
+Slugs must be unique across hubs, comparisons and offers, and must not clash with the build's own paths (`privacy`, `changes`, `og`, `icons`, `logos`, `fonts`). Validation catches all of this at build time.
 
 ### Logos
 
-Put the brand's square app icon at `src/assets/logos/<slug>.png` (or `.jpg` / `.svg`). Ideally use the brand's own `apple-touch-icon` at 144–180 px and under about 8 kB. The build:
-- copies the icon to `/logos/` and precaches it for offline use
-- shows it on the card, the detail page, the QR code and the Open Graph image
-- lists it as the brand's `logo` in JSON-LD
+Put the brand's square app icon at `src/assets/logos/<slug>.png` (or `.jpg` / `.webp` / `.svg`). Ideally use the brand's own `apple-touch-icon` at 144–180 px. The build:
+- converts raster icons to 96 px and 144 px WebP and serves them with `srcset` (SVGs are copied as-is)
+- caches them for offline use, unless the visitor has Save-Data on
+- shows them on the card, the detail page, the QR code and the Open Graph image
+- lists the 144 px version as the brand's `logo` in JSON-LD
 
 If a referral has no logo, the build warns and falls back to a lettered tile in `brandColor`. Pick `brandColor` from the logo so the page tint matches the brand. Logos are trademarks of their owners and are shown only to identify each service.
 
@@ -87,14 +111,16 @@ If a referral has no logo, the build warns and falls back to a lettered tile in 
 
 | Command | What it does |
 | --- | --- |
-| `npm ci` | Install the dev dependencies (`@resvg/resvg-js` renders social images; `playwright` is used only by the offer check). |
-| `npm test` | Unit tests plus a full build smoke test (links, metadata, CSP hashes, sitemap, PWA). |
-| `npm run build` | Build to `dist/`. Set `SITE_URL` for canonical URLs (default `http://localhost:8080/`). |
-| `npm run serve` | Serve `dist/` the way GitHub Pages does, including the 404 page. |
+| `npm ci` | Install the dev dependencies (`@resvg/resvg-js` renders social images, `sharp` resizes logos, `playwright` is used only by the offer check). |
+| `npm test` | Unit tests plus a full build smoke test (links, metadata, CSP hashes, sitemap, feed, hubs, PWA). |
+| `npm run build` | Build to `dist/`. Set `SITE_URL` for canonical URLs (default `http://localhost:8080/`). Add `-- --production` to build for `https://igac.co.uk/` with the analytics beacon on. |
+| `npm run serve` | Serve `dist/` locally, including the 404 page. |
 | `npm start` | Build, then serve. |
 | `npm run check-offers -- --dry-run` | Run the daily offer check locally and print the report (see below). |
+| `npm run stats` | Print the private click and earnings report (see [Analytics](#analytics)). |
+| `npm run deploy` | Build for production and deploy by hand (needs `npx wrangler login`). CI normally does this. |
 
-To preview with the GitHub Pages sub-path locally, build and serve with the same `SITE_URL`:
+To check that every link respects a sub-path, build and serve with one:
 
 ```sh
 SITE_URL=http://localhost:8080/IGAC/ npm start
@@ -102,17 +128,51 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
 
 ## Deploying
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) tests, builds and deploys to GitHub Pages:
-- on every push to `main`
-- on manual dispatch
-- monthly, so the year in page titles stays current
+The site runs on a [Cloudflare Worker with static assets](https://developers.cloudflare.com/workers/static-assets/):
+- [`wrangler.jsonc`](wrangler.jsonc) serves `dist/` on **igac.co.uk** (a Workers custom domain) and binds the analytics database.
+- [`src/worker.js`](src/worker.js) handles only the analytics beacon (`POST /e`). Static files are served before it runs, and `dist/_headers` (generated by the build) sets the security and cache headers.
+- [`wrangler.www.jsonc`](wrangler.www.jsonc) deploys `igac-www`, which 301-redirects `www.igac.co.uk` to `https://igac.co.uk`.
+- There is no production `workers.dev` URL, so search engines only ever see one copy of the site.
 
-1. In **Settings → Pages**, set **Source** to **GitHub Actions** (once).
-2. Push to `main`.
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`, on manual dispatch and monthly (so the year in page titles stays current). It tests, builds, applies D1 migrations, deploys both Workers, and then replaces the old GitHub Pages site with a redirect shell. Every `thestephlab.github.io/IGAC/…` page points (canonical link plus instant redirect) to the same page on igac.co.uk, its 404 page forwards any other path, and a replacement service worker clears the old offline cache.
 
-**Custom domain (recommended for SEO):** add the repository variables `SITE_URL` (e.g. `https://referrals.example.com/`) and `CNAME` (e.g. `referrals.example.com`) under **Settings → Secrets and variables → Actions → Variables**. Then point the domain's DNS at GitHub Pages.
+**Setup (once):**
+1. In the Cloudflare dashboard, go to **My Profile → API Tokens → Create Token**. Use the **Edit Cloudflare Workers** template, then:
+   - add **Account → D1 → Edit**
+   - set **Account Resources** to your account and **Zone Resources** to `igac.co.uk`
+2. Save the token as a repository secret from your own terminal: `gh secret set CLOUDFLARE_API_TOKEN` (paste it at the prompt).
+3. In the `igac.co.uk` zone, turn on **SSL/TLS → Edge Certificates → Always Use HTTPS**, so `http://` requests are redirected.
+4. Keep **Settings → Pages → Source** set to **GitHub Actions** so the redirect shell keeps publishing.
 
-**Search engines:** crawlers only read `robots.txt` at the root of a domain, so on the default `thestephlab.github.io/IGAC/` URL, submit `…/IGAC/sitemap.xml` directly in Google Search Console and Bing Webmaster Tools. With a custom domain, `robots.txt` works as normal.
+**Pull request previews:** [`ci.yml`](.github/workflows/ci.yml) deploys each pull request from this repository as a [Worker Preview](https://developers.cloudflare.com/workers/previews/) named `pr-<number>`, comments the URL on the PR, and deletes it when the PR closes. Previews are public but Cloudflare marks them `noindex`. They have no bindings, so they never write analytics.
+
+**Search engines:** add `https://igac.co.uk/` as a domain property in Google Search Console and Bing Webmaster Tools and submit `https://igac.co.uk/sitemap.xml`. Keep the old GitHub Pages property too, and use Google's **Change of address** tool if it's available for it, so existing rankings move across.
+
+## Analytics
+
+The production build adds a cookieless, first-party beacon. It records three events with `navigator.sendBeacon`:
+- `view`: a page view
+- `click`: an offer button
+- `copy`: a copied code or link
+
+The beacon is skipped when the visitor sends Global Privacy Control. The Worker drops bots, other origins and malformed events, rate-limits by IP in memory, and adds one to a **daily aggregate counter** in the D1 database `igac-analytics`. Each counter is keyed by day, event, offer, page, traffic source, country and device type ([`migrations/0001_daily.sql`](migrations/0001_daily.sql)). Nothing identifying is stored: no IPs, cookies, user agents or visitor IDs. The traffic source is only the referring site's host name, or a `utm_source`.
+
+Run the report locally. It reads D1 with your own Cloudflare login, so the numbers never appear in public Actions logs:
+
+```sh
+npx wrangler login                     # once
+npm run stats                          # last 30 days
+npm run stats -- --days 7 --conversion 0.05
+npm run stats -- --value monzo=5 --value airbnb=25   # value offers whose reward isn't a £ amount
+npm run stats -- --json                # raw summary
+```
+
+The report shows:
+- views, clicks, copies and click-through rate, overall and per offer
+- the share of visits from search engines, plus top traffic sources, devices and countries
+- **estimated earnings**: outbound clicks × assumed conversion rate (default 10%) × the first £ amount in each offer's "I get" headline
+
+Clicks are not sign-ups, so treat the estimate as a rough guide. Compare it with the provider dashboards for real conversions.
 
 ## Daily offer check
 
@@ -126,8 +186,8 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
    - any new figure appears in the source
    - the result still passes the build's validation
 
-   Edits apply all-or-nothing per offer. Confirmed offers get their `lastChecked` date refreshed once a week.
-3. **Publish**: when the data changed, a second job replaces only `src/data/referrals.json`, runs the tests and build, and opens a pull request with the report. It squash-merges the PR, deletes the branch and starts the Pages deploy.
+   Edits apply all-or-nothing per offer. When a headline changes, the guard also sets `lastChanged` and adds the old and new rewards to the offer's `history`, which feeds the `/changes/` page, the Atom feed and the sitemap's `lastmod`. Confirmed offers get their `lastChecked` date refreshed once a week.
+3. **Publish**: when the data changed, a second job replaces only `src/data/referrals.json`, runs the tests and build, and opens a pull request with the report. It squash-merges the PR, deletes the branch and starts the deploy.
 4. **Notify**: if any proposal was rejected, couldn't be verified, or an offer hasn't been confirmed for 60 days, a single issue labelled `offer-check` lists them. It closes itself once everything checks out.
 
 **Setup (once):**
@@ -148,14 +208,20 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
 ```
 src/
   data/referrals.json ← the data (edit this; the offer check updates it too)
+  data/hubs.json      topic hubs and comparison pages
   referrals.js        loads and documents the data
   config.js           site name, author, theme, env handling
-  build.js            renders pages, images, sitemap, manifest, service worker
-  lib/                html escaping, SEO, search, QR, URL, colour, minify, validation helpers
+  build.js            renders pages, images, feed, sitemap, manifest, _headers, service worker
+  worker.js           Cloudflare Worker: the analytics beacon endpoint
+  www-redirect.js     Cloudflare Worker: www.igac.co.uk → igac.co.uk
+  redirect-shell.js   the "moved" pages left on GitHub Pages
+  lib/                html escaping, SEO, search, QR, URL, colour, minify, validation and analytics helpers
   templates/          layout, page and component templates, social image SVGs
   assets/             styles.css, client.js, sw.js (template)
+  assets/fonts/       Young Serif (SIL Open Font License)
   assets/logos/       one square brand icon per referral slug
-scripts/              build, local preview server and the offer checker
+migrations/           D1 schema for the analytics counters
+scripts/              build, local preview server, offer checker, stats report and redirect shell
 test/                 node:test suites
 ```
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Permanently redirects www.igac.co.uk (any path) to the canonical https://igac.co.uk.
+  // Deploy with: npx wrangler deploy -c wrangler.www.jsonc
+  "name": "igac-www",
+  "account_id": "071cbd8bfd7d506ac5b14a0a6a1272d8",
+  "main": "src/www-redirect.js",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.igac.co.uk", "custom_domain": true }],
+  "observability": { "enabled": false }
+}

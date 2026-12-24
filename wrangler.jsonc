@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "igac",
+  "account_id": "071cbd8bfd7d506ac5b14a0a6a1272d8",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-24",
+  // Production lives only on igac.co.uk; www.igac.co.uk is redirected by wrangler.www.jsonc.
+  // No production workers.dev URL, so search engines never see a duplicate copy of the site.
+  "workers_dev": false,
+  "routes": [{ "pattern": "igac.co.uk", "custom_domain": true }],
+  // Pull request previews (public, but Cloudflare adds X-Robots-Tag: noindex on workers.dev preview URLs).
+  "preview_urls": true,
+  // Keep console errors (e.g. failed analytics writes) but not per-request invocation logs, which include IP metadata.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // `npm run build` writes the static site here; matching files are served without invoking the Worker.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Aggregate, cookieless click analytics (see src/lib/analytics.js and `npm run stats`).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "igac-analytics",
+      "database_id": "1b926e42-3b3c-47fa-af7b-52cb4885ce40",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [{ "name": "BEACON_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+  // Pull request previews get no bindings, so they never write to the production analytics database.
+  "previews": {}
+}

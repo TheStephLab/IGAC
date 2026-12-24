@@ -50,25 +50,28 @@ export const searchNavLink = (basePath) =>
 
 /**
  * The brand's logo tile, or a lettered fallback until a logo is added to src/assets/logos/.
+ * Raster logos ship as 96/144px WebP with srcset; SVGs scale on their own.
  * Decorative (alt="") because the brand name is always next to it.
  */
-export const brandMark = (referral, basePath, { large = false } = {}) => {
+export const brandMark = (referral, basePath, { large = false, eager = large } = {}) => {
   const size = large ? 72 : 48;
   const cls = `mono${large ? ' mono-lg' : ''}`;
-  return referral.logo
-    ? html`<img class="${cls} logo" src="${sitePath(basePath, referral.logo)}" alt="" width="${size}" height="${size}" decoding="async"${large ? '' : raw(' loading="lazy"')}>`
-    : html`<span class="${cls}" aria-hidden="true">${initials(referral.name)}</span>`;
+  if (!referral.logo) return html`<span class="${cls}" aria-hidden="true">${initials(referral.name)}</span>`;
+  const set = referral.logoSet;
+  const src = set ? set[large ? set.length - 1 : 0][0] : referral.logo;
+  const srcset = set && raw(` srcset="${set.map(([p, w]) => `${sitePath(basePath, p)} ${w}w`).join(', ')}" sizes="${size}px"`);
+  return html`<img class="${cls} logo" src="${sitePath(basePath, src)}"${srcset} alt="" width="${size}" height="${size}" decoding="async"${eager ? '' : raw(' loading="lazy"')}>`;
 };
 
 /** Primary call-to-action. rel="sponsored" tells search engines this is an incentivised link. */
-export const offerButton = (referral, { large = false } = {}) =>
-  html`<a class="btn btn-primary${large ? ' btn-lg' : ''}" href="${referral.url}" rel="sponsored noopener">Get offer<span class="sr-only"> from ${referral.name}</span>${EXTERNAL_ICON}</a>`;
+export const offerButton = (referral, { large = false, anchor = false } = {}) =>
+  html`<a class="btn btn-primary${large ? ' btn-lg' : ''}" href="${referral.url}" rel="sponsored noopener" data-offer="${referral.slug}"${anchor && raw(' data-cta')}>Get offer<span class="sr-only"> from ${referral.name}</span>${EXTERNAL_ICON}</a>`;
 
 /** Shows the code (or explains no code is needed) with a progressively-enhanced copy button. */
 export const codeChip = (referral) =>
   referral.code
-    ? html`<div class="code"><span class="label">Code</span><code>${referral.code}</code><button type="button" class="copy" data-copy="${referral.code}" data-what="${referral.name} code" hidden>Copy<span class="sr-only"> ${referral.name} code</span></button></div>`
-    : html`<div class="code"><span class="label">No code needed — the link applies it</span><button type="button" class="copy" data-copy="${referral.url}" data-what="${referral.name} link" hidden>Copy link<span class="sr-only"> for ${referral.name}</span></button></div>`;
+    ? html`<div class="code"><span class="label">Code</span><code>${referral.code}</code><button type="button" class="copy" data-copy="${referral.code}" data-what="${referral.name} code" data-offer="${referral.slug}" hidden>Copy<span class="sr-only"> ${referral.name} code</span></button></div>`
+    : html`<div class="code"><span class="label">No code needed — the link applies it</span><button type="button" class="copy" data-copy="${referral.url}" data-what="${referral.name} link" data-offer="${referral.slug}" hidden>Copy link<span class="sr-only"> for ${referral.name}</span></button></div>`;
 
 /** Build-time QR code for the referral link, tinted with the brand colour and badged with its logo. */
 export const qrCode = (referral, basePath) => {
@@ -82,16 +85,57 @@ export const qrCode = (referral, basePath) => {
   return html`<figure class="qr">${raw(svg)}<figcaption><strong>Scan to open on your phone</strong><span>On a computer? Point your phone’s camera at the code to open the ${referral.name} referral link — or show it to a friend.</span></figcaption></figure>`;
 };
 
-export const rewardSplit = (referral, { detailed = false } = {}) => html`<dl class="split">
-<div class="you"><dt>You get</dt><dd>${referral.youGet.headline}${detailed && html`<p>${referral.youGet.detail}</p>`}</dd></div>
-<div class="me"><dt>I get</dt><dd>${referral.iGet.headline}${detailed && html`<p>${referral.iGet.detail}</p>`}</dd></div>
+export const rewardSplit = (referral) => html`<dl class="split">
+<div class="you"><dt>You get</dt><dd>${referral.youGet.headline}</dd></div>
+<div class="me"><dt>I get</dt><dd>${referral.iGet.headline}</dd></div>
 </dl>`;
 
-export const card = (referral, basePath, { searchable = false } = {}) => {
+/** The detail behind each headline — shown under the receipt so the headline and CTA stay above the fold. */
+export const smallPrint = (referral) => html`<dl class="small-print">
+<div><dt>What you get</dt><dd>${referral.youGet.detail}</dd></div>
+<div><dt>What I get</dt><dd>${referral.iGet.detail}</dd></div>
+</dl>`;
+
+const hostOf = (url) => new URL(url).hostname.replace(/^www\./, '');
+
+/** Where and when the offer was verified — the facts behind "last checked". */
+export const trustLine = (referral, locale) => {
+  const hosts = [...new Set((referral.sources ?? [referral.url]).map(hostOf))];
+  const changed = referral.lastChanged ?? referral.lastChecked;
+  return html`<p class="updated">Checked against ${hosts.join(' and ')} on <time datetime="${referral.lastChecked}">${formatDate(referral.lastChecked, locale)}</time> · rewards last changed <time datetime="${changed}">${formatDate(changed, locale)}</time>. A daily check compares this page with ${referral.name}’s own pages and updates it when the reward changes; the live offer on their site is the one that applies.</p>`;
+};
+
+/** Newest-first headline history kept by the offer checker. */
+export const historyTimeline = (referral, locale) => {
+  const history = referral.history ?? [];
+  return html`<ol class="timeline">${history.map(
+    (h, i) => html`<li><time datetime="${h.date}">${formatDate(h.date, locale)}</time>${i === history.length - 1 ? html` <span class="muted">· tracking started</span>` : ''}
+<p><span class="lbl">You get</span> ${h.youGet}</p><p><span class="lbl">I get</span> ${h.iGet}</p></li>`,
+  )}</ol>`;
+};
+
+/** Mobile-only bar that keeps the CTA in reach once the receipt's button scrolls away (see client.js). */
+export const stickyCta = (referral) => html`<div class="sticky-cta ${brandClass(referral)}" data-sticky-cta hidden>
+<p><strong>${referral.name}</strong><span>${referral.youGet.headline}</span></p>
+${offerButton(referral)}
+</div>`;
+
+/** Scrollable comparison table of headline rewards, linking each row to its offer page. */
+export const compareTable = (referrals, basePath, { labelledBy, caption }) => html`<div class="table-wrap" role="region" aria-labelledby="${labelledBy}" tabindex="0">
+<table class="compare">
+<caption class="sr-only">${caption}</caption>
+<thead><tr><th scope="col">Offer</th><th scope="col">You get</th><th scope="col">I get</th><th scope="col">Code</th></tr></thead>
+<tbody>${referrals.map(
+  (r) => html`<tr class="${brandClass(r)}"><th scope="row"><a href="${sitePath(basePath, `${r.slug}/`)}">${r.name}</a></th><td>${r.youGet.headline}</td><td>${r.iGet.headline}</td><td>${r.code ? html`<code>${r.code}</code>` : html`<span class="muted">Link only</span>`}</td></tr>`,
+)}</tbody>
+</table>
+</div>`;
+
+export const card = (referral, basePath, { searchable = false, eager = false } = {}) => {
   const detailHref = sitePath(basePath, `${referral.slug}/`);
   return html`<li${searchable && html` data-name="${referral.name}" data-terms="${searchTerms(referral)}"`}>
 <article class="card ${brandClass(referral)}">
-<div class="card-head">${brandMark(referral, basePath)}<div><h3><a href="${detailHref}">${referral.name}</a></h3><p class="cat">${referral.category}</p></div></div>
+<div class="card-head">${brandMark(referral, basePath, { eager })}<div><h3><a href="${detailHref}">${referral.name}</a></h3><p class="cat">${referral.category}</p></div></div>
 <p class="summary">${referral.tagline}</p>
 ${rewardSplit(referral)}
 ${codeChip(referral)}

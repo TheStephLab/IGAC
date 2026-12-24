@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy
 
 on:
   push:
@@ -10,16 +10,21 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  cloudflare:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://igac.co.uk/
+    env:
+      # API token: "Edit Cloudflare Workers" template (zone igac.co.uk) + Account → D1 → Edit.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,24 +33,46 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - id: pages
-        uses: actions/configure-pages@v6
       - name: Build site
-        run: npm run build
+        # Builds for https://igac.co.uk/ with the analytics beacon on; a SITE_URL repository variable overrides the URL.
+        run: node scripts/build.js --production
         env:
-          # Repository variables SITE_URL / CNAME override the default Pages URL (e.g. for a custom domain).
-          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
-          CNAME: ${{ vars.CNAME }}
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
+          SITE_URL: ${{ vars.SITE_URL }}
+      - name: Apply analytics database migrations
+        run: npx wrangler d1 migrations apply igac-analytics --remote
+      - name: Deploy site Worker (igac.co.uk)
+        run: npx wrangler deploy
+      - name: Deploy www redirect Worker (www.igac.co.uk)
+        run: npx wrangler deploy -c wrangler.www.jsonc
 
-  deploy:
-    needs: build
+  # The old GitHub Pages address now only redirects every page to igac.co.uk, so links and rankings carry over.
+  github-pages-redirect:
+    needs: cloudflare
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build redirect shell
+        run: npm run build:redirect-shell
+        env:
+          FROM: ${{ steps.pages.outputs.base_url }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://igac.co.uk/' }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-redirect
       - id: deployment
         uses: actions/deploy-pages@v5

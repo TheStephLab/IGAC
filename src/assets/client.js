@@ -26,6 +26,27 @@
   for (const button of document.querySelectorAll('button[data-copy]')) button.hidden = false;
   for (const element of document.querySelectorAll('[data-enhance]')) element.hidden = false;
 
+  // Mobile sticky CTA: shown only once every in-page CTA has scrolled out of view above the viewport.
+  const sticky = document.querySelector('[data-sticky-cta]');
+  const anchors = [...document.querySelectorAll('[data-cta]')];
+  if (sticky && anchors.length && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const update = () => {
+      const passed = visible.size === 0 && anchors[0].getBoundingClientRect().bottom < 0;
+      if (passed) sticky.dataset.show = '';
+      else delete sticky.dataset.show;
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      update();
+    });
+    for (const anchor of anchors) observer.observe(anchor);
+    sticky.hidden = false;
+  }
+
   /* @search-lib — build.js inlines normaliseSearch, isNearMatch and scoreSearch from src/lib/search.js here. */
 
   const searchBox = document.querySelector('[data-search-list]');
@@ -135,6 +156,26 @@
   });
 
   const base = document.documentElement.dataset.base || '/';
+
+  // Cookieless, aggregate analytics: a page view plus offer clicks/copies, nothing that identifies you.
+  // Global Privacy Control turns it off entirely.
+  const beacon = document.documentElement.dataset.beacon;
+  if (beacon && navigator.sendBeacon && !navigator.globalPrivacyControl) {
+    const send = (data) => navigator.sendBeacon(beacon, JSON.stringify({ ...data, p: location.pathname }));
+    const view = () => send({ e: 'view', r: document.referrer, s: new URLSearchParams(location.search).get('utm_source') || '' });
+    // Speculation rules may prerender pages that are never opened — count them only once they are shown.
+    if (document.prerendering) document.addEventListener('prerenderingchange', view, { once: true });
+    else view();
+    const track = (event) => {
+      const target = event.target.closest('[data-offer]');
+      if (target && (event.type === 'click' || event.button === 1)) {
+        send({ e: target.matches('button') ? 'copy' : 'click', o: target.dataset.offer });
+      }
+    };
+    document.addEventListener('click', track, { capture: true });
+    document.addEventListener('auxclick', track, { capture: true });
+  }
+
   const secure = location.protocol === 'https:' || location.hostname === 'localhost';
   if ('serviceWorker' in navigator && secure) {
     addEventListener('load', () => navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {}));

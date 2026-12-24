@@ -148,7 +148,7 @@ export const buildMessages = (referral, sourceText) => [
       '- For each side, status is "confirmed" when the source states the same reward, "changed" when the source clearly states a different reward, and "not_found" when the source does not state it. Missing information is never a change.',
       '- "current" is a short description of that side\'s reward according to the source (empty when not_found).',
       '- "evidence" holds 1-3 short quotes (under 200 characters each), copied character-for-character from the SOURCE TEXT, that state the rewards.',
-      '- Only when a side is "changed", "edits" rewrites every listed website field whose facts are now wrong, including amounts mentioned in the tagline, title hook, summary, steps, terms, FAQs and keywords. Keep the existing tone, structure and British English, keep headlines under 70 characters, and change nothing that is still correct. Otherwise "edits" is empty.',
+      '- Only when a side is "changed", "edits" rewrites every listed website field whose facts are now wrong, including amounts mentioned in the tagline, title hook, summary, steps, terms, FAQs and keywords. Keep the existing tone, structure and British English, keep headlines under 70 characters and any titleHook under 35 characters, and change nothing that is still correct. Otherwise "edits" is empty.',
       '- Each edit has a "path" copied exactly from WEBSITE FIELDS and the complete new plain-text "value" (no HTML, no links). Every figure you write must appear in the SOURCE TEXT.',
       'Reply with JSON only.',
     ].join('\n'),
@@ -213,6 +213,23 @@ export const checkEdit = (referral, edit, sourceNumbers) => {
 };
 
 export const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+export const HISTORY_MAX = 12;
+
+const snapshot = (referral, date) => ({ date, youGet: referral.youGet.headline, iGet: referral.iGet.headline });
+
+/**
+ * Newest-first reward history after an update: a new snapshot is added only when a headline changes,
+ * and a second change on the same day replaces that day's snapshot. Offers without history are seeded
+ * with their previous headlines first, dated when they last changed.
+ */
+export const recordHistory = (before, after, today) => {
+  const history = before.history?.length ? before.history : [snapshot(before, before.lastChanged ?? before.lastChecked)];
+  const latest = history[0];
+  if (latest.youGet === after.youGet.headline && latest.iGet === after.iGet.headline) return history;
+  const rest = latest.date === today ? history.slice(1) : history;
+  return [snapshot(after, today), ...rest].slice(0, HISTORY_MAX);
+};
 
 /**
  * Applies one model result to one referral.
@@ -281,6 +298,8 @@ export const applyResult = ({ referral, result, sourceText, today }) => {
     setPath(updated, edit.path, edit.value.trim());
   }
   updated.lastChecked = today;
+  updated.lastChanged = today;
+  updated.history = recordHistory(referral, updated, today);
 
   const problems = findReferralProblems([updated]);
   if (problems.length) {

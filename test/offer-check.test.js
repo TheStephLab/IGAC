@@ -20,6 +20,8 @@ const gousto = () => ({
   iGet: { headline: '£20 credit', detail: 'Credit once your friend’s first box is delivered.' },
   tagline: 'Get 65% off your first Gousto box',
   lastChecked: '2027-01-08',
+  lastChanged: '2027-01-01',
+  history: [{ date: '2027-01-01', youGet: '65% off your first box', iGet: '£20 credit' }],
 });
 const SOURCE = 'Refer a friend\nYour friend gets 75% off their first box and you get £30 credit.\nT&Cs apply.';
 const result = (overrides = {}) => ({
@@ -84,6 +86,38 @@ describe('applyResult', () => {
     assert.equal(referral.iGet.headline, '£30 credit');
     assert.equal(referral.lastChecked, TODAY);
     assert.equal(outcome.applied.length, 3);
+  });
+
+  it('records the change date and a newest-first reward history', () => {
+    const { referral } = applyResult({ referral: gousto(), result: result(), sourceText: SOURCE, today: TODAY });
+    assert.equal(referral.lastChanged, TODAY);
+    assert.deepEqual(referral.history, [
+      { date: TODAY, youGet: '75% off your first box', iGet: '£30 credit' },
+      { date: '2027-01-01', youGet: '65% off your first box', iGet: '£20 credit' },
+    ]);
+
+    const again = applyResult({
+      referral,
+      result: result({ edits: [{ path: 'iGet.headline', value: '£30 Gousto credit' }] }),
+      sourceText: SOURCE,
+      today: TODAY,
+    });
+    assert.equal(again.referral.history.length, 2, 'a second change on the same day replaces that day');
+    assert.equal(again.referral.history[0].iGet, '£30 Gousto credit');
+  });
+
+  it('seeds history for offers without one and skips snapshots for detail-only edits', () => {
+    const { history, lastChanged, ...bare } = gousto();
+    const seeded = applyResult({ referral: bare, result: result(), sourceText: SOURCE, today: TODAY }).referral;
+    assert.deepEqual(
+      seeded.history.map((h) => h.date),
+      [TODAY, bare.lastChecked],
+    );
+
+    const detailOnly = result({ edits: [{ path: 'youGet.detail', value: 'Then 75% off your second box.' }] });
+    const updated = applyResult({ referral: gousto(), result: detailOnly, sourceText: SOURCE, today: TODAY }).referral;
+    assert.equal(updated.lastChanged, TODAY);
+    assert.equal(updated.history.length, 1);
   });
 
   it('is all-or-nothing when any edit fails a check', () => {

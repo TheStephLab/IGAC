@@ -3,26 +3,43 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
+import sharp from 'sharp';
 import { getConfig } from './config.js';
 import { readableTextColor } from './lib/color.js';
 import { minifyCss, minifyHtml } from './lib/minify.js';
 import { isNearMatch, normaliseSearch, scoreSearch } from './lib/search.js';
 import { buildSitemap, cspHash } from './lib/seo.js';
 import { absoluteUrl, sitePath } from './lib/url.js';
-import { assertValidReferrals } from './lib/validate.js';
-import { referrals as defaultReferrals } from './referrals.js';
+import { assertValidHubs, assertValidReferrals } from './lib/validate.js';
+import { referrals as defaultReferrals, site as defaultSite } from './referrals.js';
 import { brandClass } from './templates/components.js';
 import { initials, markSvg, ogImageSvg } from './templates/images.js';
 import { layout } from './templates/layout.js';
-import { homePage, notFoundPage, privacyPage, referralPage } from './templates/pages.js';
+import {
+  catalogue,
+  changesFeed,
+  changesPage,
+  comparisonPage,
+  homePage,
+  hubPage,
+  notFoundPage,
+  privacyPage,
+  referralPage,
+} from './templates/pages.js';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const LOGO_DIR = path.join(SRC, 'assets/logos');
 const LOGO_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+/** Rendered widths for raster logos: 48px card tiles at 2x, 72px hero tiles at 2x (and QR/JSON-LD). */
+const LOGO_WIDTHS = [96, 144];
+const FONT = { source: 'assets/fonts/young-serif.woff2', path: 'fonts/young-serif.woff2' };
 const CACHE_PREFIX = 'igac-';
 const SEARCH_LIB_MARKER = '/* @search-lib';
 
-/** Square brand logos live at src/assets/logos/<slug>.(png|jpg|svg); referrals without one fall back to initials. */
+/**
+ * Square brand logos live at src/assets/logos/<slug>.(png|jpg|svg); referrals without one fall back to initials.
+ * Raster logos are re-encoded as small WebP renditions; the source bytes are kept for OG images.
+ */
 const loadLogos = async (referrals) => {
   const entries = await readdir(LOGO_DIR).catch(() => []);
   const logos = new Map();
@@ -33,7 +50,19 @@ const loadLogos = async (referrals) => {
       continue;
     }
     const data = await readFile(path.join(LOGO_DIR, file));
-    logos.set(r.slug, { path: `logos/${file}`, data, type: LOGO_TYPES[path.extname(file).toLowerCase()] });
+    const type = LOGO_TYPES[path.extname(file).toLowerCase()];
+    if (type === 'image/svg+xml') {
+      logos.set(r.slug, { path: `logos/${file}`, data, type, outputs: [[`logos/${file}`, data]] });
+      continue;
+    }
+    const outputs = await Promise.all(
+      LOGO_WIDTHS.map(async (w) => [
+        `logos/${r.slug}-${w}.webp`,
+        await sharp(data).resize(w, w, { fit: 'cover' }).webp({ quality: 82, effort: 6 }).toBuffer(),
+      ]),
+    );
+    const set = outputs.map(([p], i) => [p, LOGO_WIDTHS[i]]);
+    logos.set(r.slug, { path: set.at(-1)[0], set, data, type, outputs });
   }
   return logos;
 };
@@ -49,7 +78,8 @@ const buildAssets = async (config, referrals) => {
   const brandCss = referrals
     .map((r) => `.${brandClass(r)}{--brand:${r.brandColor};--on-brand:${readableTextColor(r.brandColor)}}`)
     .join('');
-  const css = minifyCss(baseCss) + brandCss;
+  // The font URL must carry the base path (project sites live under /<repo>/).
+  const css = minifyCss(baseCss.replaceAll('__BASE__', config.basePath)) + brandCss;
   const searchLib = [normaliseSearch, isNearMatch, scoreSearch].map(String).join('\n');
   if (!clientJs.includes(SEARCH_LIB_MARKER)) throw new Error(`client.js is missing the ${SEARCH_LIB_MARKER} marker`);
   // Pre-apply the HTML minifier's line trimming so the hashed script is byte-identical to what ships.
@@ -68,10 +98,33 @@ const buildAssets = async (config, referrals) => {
     "form-action 'none'",
     "object-src 'none'",
   ].join('; ');
-  return { css, js, speculation, csp };
+  return { css, js, speculation, csp, font: FONT.path };
 };
 
 const outputFileFor = (pagePath) => (pagePath.endsWith('.html') ? pagePath : path.posix.join(pagePath, 'index.html'));
+
+/**
+ * Cloudflare static-asset response headers. HTML keeps the default revalidating cache so offer changes show at once;
+ * logos, fonts and images keep stable (unhashed) names, so they get a week plus background revalidation, not "immutable".
+ * The CSP here only carries header-only directives; the hash-based policy lives in each page's <meta>.
+ */
+export const headersFile = (basePath) => {
+  const rule = (pattern, headers) => [`${basePath}${pattern}`, ...headers.map((h) => `  ${h}`)].join('\n');
+  const longCache = 'Cache-Control: public, max-age=604800, stale-while-revalidate=2592000';
+  return `${[
+    rule('*', [
+      'Strict-Transport-Security: max-age=31536000',
+      'X-Content-Type-Options: nosniff',
+      'Referrer-Policy: strict-origin-when-cross-origin',
+      'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+      "Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
+      'X-Frame-Options: DENY',
+      'Cross-Origin-Opener-Policy: same-origin',
+    ]),
+    rule('sw.js', ['Cache-Control: no-cache']),
+    ...['fonts/*', 'logos/*', 'icons/*', 'og/*'].map((p) => rule(p, [longCache])),
+  ].join('\n')}\n`;
+};
 
 const manifest = (config) => ({
   name: config.name,
@@ -90,18 +143,20 @@ const manifest = (config) => ({
   ],
 });
 
-const llmsTxt = (config, referrals) =>
+const offerLine = (config, r) =>
+  `- [${r.name} referral ${r.code ? `code ${r.code}` : 'link'}](${absoluteUrl(config.siteUrl, `${r.slug}/`)}): You get ${r.youGet.headline}. I get ${r.iGet.headline}. Last checked ${r.lastChecked}; rewards last changed ${r.lastChanged ?? r.lastChecked}.`;
+
+const llmsTxt = (config, cat) =>
   [
     `# ${config.name}`,
     '',
-    `> ${config.tagline} Personal UK referral codes from ${config.author}; every offer states what the new customer gets and what the referrer gets.`,
+    `> ${config.tagline} Personal UK referral codes from ${config.author}; every offer states what the new customer gets and what the referrer gets. A daily check compares each offer with the provider's own pages.`,
     '',
-    '## Offers',
+    ...cat.hubs.flatMap((h) => [`## ${h.topic}`, '', `[${h.name} referral codes compared](${absoluteUrl(config.siteUrl, h.path)})`, '', ...h.offers.map((r) => offerLine(config, r)), '']),
+    '## More',
     '',
-    ...referrals.map(
-      (r) =>
-        `- [${r.name} referral ${r.code ? `code ${r.code}` : 'link'}](${absoluteUrl(config.siteUrl, `${r.slug}/`)}): You get ${r.youGet.headline}. I get ${r.iGet.headline}. Last checked ${r.lastChecked}.`,
-    ),
+    ...cat.comparisons.map((c) => `- [${c.name} referral bonus compared](${absoluteUrl(config.siteUrl, c.path)})`),
+    `- [Reward change history](${absoluteUrl(config.siteUrl, 'changes/')}) (Atom feed: ${absoluteUrl(config.siteUrl, 'changes.xml')})`,
     '',
   ].join('\n');
 
@@ -109,18 +164,38 @@ const llmsTxt = (config, referrals) =>
  * Builds the static site into `outDir`.
  * @returns {Promise<{ config: any, files: Map<string, Buffer | string> }>}
  */
-export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = process.env, referrals: input = defaultReferrals } = {}) => {
+export const build = async ({
+  outDir = path.resolve(SRC, '../dist'),
+  env = process.env,
+  referrals: input = defaultReferrals,
+  site = defaultSite,
+} = {}) => {
   const config = getConfig(env);
   assertValidReferrals(input);
+  assertValidHubs(site, input);
   const logos = await loadLogos(input);
-  const referrals = input.map((r) => (logos.has(r.slug) ? { ...r, logo: logos.get(r.slug).path } : r));
+  const referrals = input.map((r) => {
+    const logo = logos.get(r.slug);
+    return logo ? { ...r, logo: logo.path, logoSet: logo.set } : r;
+  });
+  const cat = catalogue(referrals, site);
   const assets = await buildAssets(config, referrals);
   const files = new Map();
-  for (const logo of logos.values()) files.set(logo.path, logo.data);
+  for (const logo of logos.values()) for (const [name, data] of logo.outputs) files.set(name, data);
+  files.set(FONT.path, await readFile(path.join(SRC, FONT.source)));
 
-  const pages = [homePage(config, referrals), ...referrals.map((r) => referralPage(config, r, referrals)), privacyPage(config, referrals), notFoundPage(config, referrals)];
+  const pages = [
+    homePage(config, cat),
+    ...cat.hubs.map((h) => hubPage(config, cat, h)),
+    ...cat.comparisons.map((c) => comparisonPage(config, cat, c)),
+    ...referrals.map((r) => referralPage(config, cat, r)),
+    changesPage(config, cat),
+    privacyPage(config, cat),
+    notFoundPage(config, cat),
+  ];
+  const topics = [...cat.hubs, ...cat.comparisons].map(({ name, path: p }) => ({ name, path: p }));
   for (const page of pages) {
-    files.set(outputFileFor(page.path), minifyHtml(layout({ config, assets, page }).toString()));
+    files.set(outputFileFor(page.path), minifyHtml(layout({ config, assets, page, topics }).toString()));
   }
 
   for (const page of pages.filter((p) => p.og)) {
@@ -149,18 +224,22 @@ export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = proce
 
   const indexable = pages.filter((p) => p.lastmod);
   files.set('sitemap.xml', buildSitemap(indexable.map((p) => ({ loc: absoluteUrl(config.siteUrl, p.path), lastmod: p.lastmod }))));
+  files.set('changes.xml', changesFeed(config, cat));
   files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(config.siteUrl, 'sitemap.xml')}\n`);
-  files.set('llms.txt', llmsTxt(config, referrals));
-  files.set('.nojekyll', '');
-  if (config.cname) files.set('CNAME', `${config.cname}\n`);
+  files.set('llms.txt', llmsTxt(config, cat));
+  files.set('_headers', headersFile(config.basePath));
 
   const version = createHash('sha256');
   for (const [name, content] of [...files].sort(([a], [b]) => a.localeCompare(b))) version.update(name).update(content);
+  // Install only the app shell; every other page is cached the first time it is visited.
   const precache = [
-    ...pages.map((p) => sitePath(config.basePath, p.path)),
+    sitePath(config.basePath, ''),
     ...['favicon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'manifest.webmanifest'].map((f) => sitePath(config.basePath, f)),
-    ...[...logos.values()].map((l) => sitePath(config.basePath, l.path)),
   ];
+  // Nice-to-have offline extras, skipped when the visitor has Save-Data on.
+  const optional = [FONT.path, ...[...logos.values()].flatMap((l) => (l.set ? [l.set[0][0], l.path] : [l.path]))].map((f) =>
+    sitePath(config.basePath, f),
+  );
   const swTemplate = await readFile(path.join(SRC, 'assets/sw.js'), 'utf8');
   files.set(
     'sw.js',
@@ -168,6 +247,7 @@ export const build = async ({ outDir = path.resolve(SRC, '../dist'), env = proce
       .replace('__PREFIX__', CACHE_PREFIX)
       .replace('__VERSION__', version.digest('hex').slice(0, 12))
       .replace('__PRECACHE__', JSON.stringify(precache))
+      .replace('__OPTIONAL__', JSON.stringify(optional))
       .replace('__OFFLINE__', sitePath(config.basePath, '')),
   );
 

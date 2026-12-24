@@ -5,11 +5,22 @@ import { html, raw } from '../src/lib/html.js';
 import { minifyCss, minifyHtml } from '../src/lib/minify.js';
 import { qrInk, qrMatrix } from '../src/lib/qr.js';
 import { isNearMatch, normaliseSearch, scoreSearch } from '../src/lib/search.js';
-import { buildSitemap, cspHash, firstThatFits, fitSentences, serializeJsonLd, truncate, wrapText } from '../src/lib/seo.js';
+import { buildAtomFeed, buildSitemap, cspHash, firstClause, firstThatFits, fitSentences, serializeJsonLd, titleCase, truncate, wrapText } from '../src/lib/seo.js';
 import { absoluteUrl, normaliseSiteUrl, sitePath } from '../src/lib/url.js';
-import { findReferralProblems } from '../src/lib/validate.js';
-import { referrals } from '../src/referrals.js';
+import { findHubProblems, findReferralProblems } from '../src/lib/validate.js';
+import { referrals, site } from '../src/referrals.js';
 import { listNames } from '../src/templates/pages.js';
+import wwwRedirect, { canonicalUrl } from '../src/www-redirect.js';
+
+describe('www redirect', () => {
+  it('sends any www or http URL to the https apex, keeping path and query', async () => {
+    assert.equal(canonicalUrl('http://www.igac.co.uk/gousto/?utm_source=x#top'), 'https://igac.co.uk/gousto/?utm_source=x#top');
+    assert.equal(canonicalUrl('https://www.igac.co.uk'), 'https://igac.co.uk/');
+    const response = await wwwRedirect.fetch(new Request('https://www.igac.co.uk/monzo/'));
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('Location'), 'https://igac.co.uk/monzo/');
+  });
+});
 
 describe('html', () => {
   it('escapes interpolations but not raw() or nested html', () => {
@@ -94,6 +105,38 @@ describe('seo', () => {
     assert.equal(firstThatFits(['longest one', 'short one'], 3), 'short one');
   });
 
+  it('title-cases hooks without mangling brands, small words or figures', () => {
+    assert.equal(titleCase('65% off your first box + discounts on boxes 2–8'), '65% Off Your First Box + Discounts on Boxes 2–8');
+    assert.equal(titleCase('up to £15 in Vinted vouchers'), 'Up to £15 in Vinted Vouchers');
+    assert.equal(titleCase('£100 Amazon.co.uk gift card for an ISA'), '£100 Amazon.co.uk Gift Card for an ISA');
+  });
+
+  it('cuts a hook to its first clause', () => {
+    assert.equal(firstClause('65% off your first box + discounts on boxes 2–8'), '65% off your first box');
+    assert.equal(firstClause('Standard pricing — no extra discount'), 'Standard pricing');
+    assert.equal(firstClause('£50 account credit'), '£50 account credit');
+  });
+
+  it('builds an escaped Atom feed dated by its newest entry', () => {
+    const xml = buildAtomFeed({
+      id: 'https://x.test/',
+      title: 'Changes & updates',
+      subtitle: 's',
+      link: 'https://x.test/changes/',
+      self: 'https://x.test/changes.xml',
+      author: 'Me',
+      entries: [
+        { id: 'a', title: 'Old', link: 'https://x.test/a/', updated: '2026-01-01', summary: '<b>' },
+        { id: 'b', title: 'New', link: 'https://x.test/b/', updated: '2026-02-01', summary: 'ok' },
+      ],
+    });
+    assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<feed xmlns="http:\/\/www.w3.org\/2005\/Atom">/);
+    assert.match(xml, /<title>Changes &amp; updates<\/title>/);
+    assert.match(xml, /<\/author><entry>/);
+    assert.ok(xml.includes('<updated>2026-02-01T00:00:00Z</updated><author>'));
+    assert.ok(xml.includes('<summary>&lt;b&gt;</summary>'));
+  });
+
   it('wraps text and caps the number of lines', () => {
     assert.deepEqual(wrapText('one two three four', 9), ['one two', 'three', 'four']);
     const capped = wrapText('one two three four five six', 9, 2);
@@ -125,6 +168,38 @@ describe('referral data', () => {
     assert.ok(problems.some((p) => p.includes('code must be a non-empty string')));
     assert.ok(problems.some((p) => p.includes('faqs must be')));
     assert.ok(problems.some((p) => p.includes('slug is duplicated')));
+  });
+
+  it('keeps history consistent with the live headlines', () => {
+    const r = referrals[0];
+    const stale = { ...r, history: [{ date: r.lastChecked, youGet: 'Old offer', iGet: r.iGet.headline }] };
+    assert.ok(findReferralProblems([stale]).some((p) => p.includes('history[0] must match')));
+    const unordered = { ...r, history: [r.history[0], { ...r.history[0], date: '2099-01-01' }] };
+    assert.ok(findReferralProblems([unordered]).some((p) => p.includes('newest-first')));
+    assert.ok(findReferralProblems([{ ...r, lastChanged: '2099-01-01' }]).some((p) => p.includes('after lastChecked')));
+  });
+});
+
+describe('hub data', () => {
+  it('is valid', () => {
+    assert.deepEqual(findHubProblems(site, referrals), []);
+  });
+
+  it('gives every category exactly one hub and keeps page slugs unique', () => {
+    const [first, ...rest] = site.hubs;
+    const problems = findHubProblems(
+      {
+        hubs: [{ ...first, slug: 'privacy', categories: [...first.categories, rest[0].categories[0]] }, ...rest.slice(1), rest[0]],
+        comparisons: [{ ...site.comparisons[0], slug: referrals[0].slug, offers: ['quidco', 'quidco'], hub: 'nope' }],
+      },
+      [...referrals, { ...referrals[0], slug: 'new-offer', category: 'Brand new category' }],
+    );
+    assert.ok(problems.some((p) => p.includes('"privacy" is already used')));
+    assert.ok(problems.some((p) => p.includes(`category "${rest[0].categories[0]}" is already in hub`)));
+    assert.ok(problems.some((p) => p.includes('"Brand new category" is not in any hub')));
+    assert.ok(problems.some((p) => p.includes(`"${referrals[0].slug}" is already used`)));
+    assert.ok(problems.some((p) => p.includes('two different referrals')));
+    assert.ok(problems.some((p) => p.includes('unknown hub "nope"')));
   });
 });
 

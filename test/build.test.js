@@ -9,7 +9,7 @@ import jsQR from 'jsqr';
 import { build } from '../src/build.js';
 import { scoreSearch } from '../src/lib/search.js';
 import { cspHash } from '../src/lib/seo.js';
-import { referrals } from '../src/referrals.js';
+import { referrals, site } from '../src/referrals.js';
 import { DESCRIPTION_MAX, PRIVACY_UPDATED, TITLE_MAX } from '../src/templates/pages.js';
 
 const SITE_URL = 'https://thestephlab.github.io/IGAC/';
@@ -17,8 +17,17 @@ const BASE = '/IGAC/';
 
 let outDir;
 let files;
-const pagePaths = ['index.html', ...referrals.map((r) => `${r.slug}/index.html`), 'privacy/index.html', '404.html'];
+const hubPaths = [...site.hubs, ...site.comparisons].map((h) => `${h.slug}/index.html`);
+const pagePaths = [
+  'index.html',
+  ...hubPaths,
+  ...referrals.map((r) => `${r.slug}/index.html`),
+  'changes/index.html',
+  'privacy/index.html',
+  '404.html',
+];
 const page = (name) => files.get(name);
+const decode = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]);
 const fileForHref = (href) => {
   const clean = href.split('#')[0];
   assert.ok(clean.startsWith(BASE), `internal link outside base path: ${href}`);
@@ -38,27 +47,29 @@ describe('build output', () => {
     const expected = [
       ...pagePaths,
       ...referrals.map((r) => `og/${r.slug}.png`),
+      ...hubPaths.map((p) => `og/${p.split('/')[0]}.png`),
       'og/home.png',
       'sitemap.xml',
+      'changes.xml',
+      'fonts/young-serif.woff2',
       'robots.txt',
       'manifest.webmanifest',
       'sw.js',
       'llms.txt',
       'favicon.svg',
-      '.nojekyll',
+      '_headers',
       'icons/apple-touch-icon.png',
       'icons/icon-maskable-512.png',
     ];
     for (const file of expected) assert.ok(existsSync(path.join(outDir, file)), file);
-    assert.ok(!existsSync(path.join(outDir, 'CNAME')));
   });
 
   it('gives each indexable page a unique title, description, canonical and h1', () => {
     const seen = { title: new Set(), description: new Set() };
     for (const name of pagePaths.filter((p) => p !== '404.html')) {
       const doc = page(name);
-      const title = doc.match(/<title>(.*?)<\/title>/)[1];
-      const description = doc.match(/<meta name="description" content="(.*?)">/)[1];
+      const title = decode(doc.match(/<title>(.*?)<\/title>/)[1]);
+      const description = decode(doc.match(/<meta name="description" content="(.*?)">/)[1]);
       assert.ok(title.length <= TITLE_MAX, `${name} title is ${title.length} chars`);
       assert.ok(description.length >= 70 && description.length <= DESCRIPTION_MAX, `${name} description is ${description.length} chars`);
       assert.ok(!seen.title.has(title) && !seen.description.has(description), `${name} duplicates metadata`);
@@ -101,7 +112,7 @@ describe('build output', () => {
       const json = page(name).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1];
       const data = JSON.parse(json);
       assert.equal(data['@context'], 'https://schema.org');
-      if (name === 'privacy/index.html') continue;
+      if (['privacy/index.html', 'changes/index.html'].includes(name)) continue;
       assert.ok(data['@graph'].some((node) => [node['@type']].flat().includes('FAQPage')), `${name} FAQPage`);
     }
   });
@@ -124,7 +135,8 @@ describe('build output', () => {
   it('lists every indexable page in the sitemap with lastmod', async () => {
     const xml = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
     assert.ok(xml.includes(`<loc>${SITE_URL}</loc>`));
-    for (const r of referrals) assert.ok(xml.includes(`<loc>${SITE_URL}${r.slug}/</loc><lastmod>${r.lastChecked}</lastmod>`));
+    for (const r of referrals) assert.ok(xml.includes(`<loc>${SITE_URL}${r.slug}/</loc><lastmod>${r.lastChanged}</lastmod>`), r.slug);
+    for (const p of [...hubPaths, 'changes/index.html']) assert.ok(xml.includes(`<loc>${SITE_URL}${p.replace('index.html', '')}</loc>`), p);
     assert.ok(xml.includes(`<loc>${SITE_URL}privacy/</loc><lastmod>${PRIVACY_UPDATED}</lastmod>`));
     assert.ok(!xml.includes('404'));
   });
@@ -136,28 +148,41 @@ describe('build output', () => {
     const sw = await readFile(path.join(outDir, 'sw.js'), 'utf8');
     assert.ok(!sw.includes('__'), 'all placeholders replaced');
     const precache = JSON.parse(sw.match(/const PRECACHE = (\[.*?\]);/)[1]);
-    for (const href of precache) assert.ok(existsSync(fileForHref(href)), `precache ${href}`);
+    const optional = JSON.parse(sw.match(/const OPTIONAL = (\[.*?\]);/)[1]);
+    for (const href of [...precache, ...optional]) assert.ok(existsSync(fileForHref(href)), `precache ${href}`);
+    assert.ok(!precache.some((href) => href.includes('/logos/')), 'logos are optional, not part of the shell');
+    assert.match(sw, /saveData/);
   });
 
-  it('shows each brand logo on its page, its home card and in its JSON-LD, and precaches it', async () => {
+  it('shows each brand logo on its page, its home card and in its JSON-LD, and caches it for offline', async () => {
     const sw = await readFile(path.join(outDir, 'sw.js'), 'utf8');
     for (const r of referrals) {
-      const tag = new RegExp(`<img class="mono( mono-lg)? logo" src="(${BASE}logos/${r.slug}\\.(?:png|jpg|svg))" alt="" width="(\\d+)" height="\\3"`);
+      const tag = new RegExp(
+        `<img class="mono( mono-lg)? logo" src="(${BASE}logos/${r.slug}(?:-\\d+\\.webp|\\.svg))"(?: srcset="([^"]+)" sizes="(\\d+)px")? alt="" width="(\\d+)" height="\\5"`,
+      );
       const hero = page(`${r.slug}/index.html`).match(tag);
-      assert.ok(hero?.[1] && hero[3] === '72', `${r.slug} hero logo`);
-      assert.ok(existsSync(fileForHref(hero[2])), `${hero[2]} exists`);
-      assert.ok(page('index.html').match(tag)?.[2] === hero[2], `${r.slug} home card logo`);
-      assert.ok(page(`${r.slug}/index.html`).includes(`"logo":"${SITE_URL}logos/${r.slug}.`), `${r.slug} JSON-LD logo`);
-      assert.ok(sw.includes(`"${hero[2]}"`), `${r.slug} logo precached`);
+      assert.ok(hero?.[1] && hero[5] === '72', `${r.slug} hero logo`);
+      const card = page('index.html').match(tag);
+      assert.ok(card && !card[1] && card[5] === '48', `${r.slug} home card logo`);
+      for (const m of [hero, card]) {
+        const srcs = [m[2], ...(m[3]?.split(', ').map((s) => s.split(' ')[0]) ?? [])];
+        for (const src of srcs) assert.ok(existsSync(fileForHref(src)), `${src} exists`);
+        if (m[3]) assert.equal(m[4], m[5], `${r.slug} sizes matches the rendered width`);
+      }
+      assert.ok(page(`${r.slug}/index.html`).includes(`"logo":"${SITE_URL}${hero[2].slice(BASE.length)}"`), `${r.slug} JSON-LD logo`);
+      assert.ok(sw.includes(`"${hero[2]}"`) && sw.includes(`"${card[2]}"`), `${r.slug} logos cached`);
     }
     assert.ok(!page('index.html').includes('<span class="mono'), 'no initials fallback when every logo exists');
+    const raster = [...files.keys()].filter((f) => f.startsWith('logos/') && !f.endsWith('.svg'));
+    assert.ok(raster.length > 0 && raster.every((f) => /-(96|144)\.webp$/.test(f)), 'raster logos ship as WebP renditions');
   });
 
   it('falls back to initials for a referral without a logo', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'igac-nologo-'));
     try {
       const custom = [{ ...referrals[0], slug: 'acme-widgets', name: 'Acme Widgets' }];
-      const { files: out } = await build({ outDir: dir, env: { SITE_URL }, referrals: custom });
+      const customSite = { hubs: [{ ...site.hubs[0], categories: [custom[0].category] }], comparisons: [] };
+      const { files: out } = await build({ outDir: dir, env: { SITE_URL }, referrals: custom, site: customSite });
       assert.ok(out.get('acme-widgets/index.html').includes('<span class="mono mono-lg" aria-hidden="true">AW</span>'));
       assert.ok(![...out.keys()].some((f) => f.startsWith('logos/')));
     } finally {
@@ -173,7 +198,7 @@ describe('build output', () => {
       const logoHref = svg.match(/<image href="([^"]+)"/)[1];
       assert.ok(existsSync(fileForHref(logoHref)), `${r.slug} QR logo exists`);
       const logo = logoHref.slice(BASE.length);
-      const mime = logo.endsWith('.png') ? 'image/png' : logo.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
+      const mime = logo.endsWith('.webp') ? 'image/webp' : logo.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
       // resvg can't fetch site URLs, so inline the shipped logo to scan exactly what visitors see.
       const scannable = svg.replace(logoHref, `data:${mime};base64,${files.get(logo).toString('base64')}`);
       const image = new Resvg(scannable, { fitTo: { mode: 'width', value: 320 } }).render();
@@ -189,11 +214,37 @@ describe('build output', () => {
     for (const r of referrals) assert.ok(privacy.includes(`href="${r.website}"`), `${r.slug} provider listed`);
   });
 
-  it('writes a CNAME only when a custom domain is configured', async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'igac-cname-'));
+  it('writes Cloudflare headers scoped to the base path', () => {
+    const headers = page('_headers');
+    assert.match(headers, new RegExp(`^${BASE}\\*\\n  Strict-Transport-Security: max-age=31536000\\n`));
+    assert.match(headers, /X-Content-Type-Options: nosniff/);
+    assert.match(headers, /Content-Security-Policy: frame-ancestors 'none'/);
+    assert.match(headers, new RegExp(`^${BASE}sw\\.js\\n  Cache-Control: no-cache$`, 'm'));
+    for (const dir of ['fonts', 'logos', 'icons', 'og']) {
+      assert.match(headers, new RegExp(`^${BASE}${dir}/\\*\\n  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000$`, 'm'), dir);
+    }
+    assert.ok(!/immutable/.test(headers), 'unhashed file names must not be cached as immutable');
+    // Cloudflare limits: 100 rules, 2,000 characters per line.
+    assert.ok(headers.split('\n').every((line) => line.length <= 2000));
+  });
+
+  it('tags every offer button and copy button with its offer for click counting', () => {
+    for (const name of pagePaths) {
+      for (const [tag] of page(name).matchAll(/<a class="btn btn-primary[^>]*rel="sponsored[^>]*>|<button[^>]*data-copy=[^>]*>/g)) {
+        assert.match(tag, /data-offer="[a-z0-9-]+"/, `${name}: ${tag}`);
+      }
+    }
+    assert.ok(page('gousto/index.html').includes('data-offer="gousto"'));
+  });
+
+  it('leaves the analytics beacon off unless ANALYTICS=1', async () => {
+    assert.ok(!page('index.html').includes('data-beacon'));
+    const dir = await mkdtemp(path.join(tmpdir(), 'igac-analytics-'));
     try {
-      await build({ outDir: dir, env: { SITE_URL: 'https://refer.example.com/', CNAME: 'refer.example.com' } });
-      assert.equal(await readFile(path.join(dir, 'CNAME'), 'utf8'), 'refer.example.com\n');
+      const { files: live } = await build({ outDir: dir, env: { SITE_URL: 'https://igac.example.workers.dev/', ANALYTICS: '1' } });
+      assert.match(live.get('index.html'), /<html [^>]*data-beacon="\/e"/);
+      assert.match(live.get('_headers'), /^\/\*\n/);
+      assert.ok(!existsSync(path.join(dir, 'CNAME')) && !existsSync(path.join(dir, '.nojekyll')));
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -242,10 +293,99 @@ describe('search', () => {
     assert.ok(!script.includes('@search-lib'));
   });
 
-  it('advertises a SearchAction from the homepage only', () => {
-    const graph = (name) => JSON.parse(page(name).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
-    const action = graph('index.html').find((n) => n['@type'] === 'WebSite').potentialAction;
-    assert.equal(action.target.urlTemplate, `${SITE_URL}?q={search_term_string}`);
-    assert.ok(!graph(`${referrals[0].slug}/index.html`).find((n) => n['@type'] === 'WebSite').potentialAction);
+  it('does not advertise the retired sitelinks SearchAction', () => {
+    const graph = JSON.parse(page('index.html').match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
+    assert.ok(!graph.some((n) => n.potentialAction), 'Google no longer shows the sitelinks search box');
+  });
+});
+
+describe('topic hubs and comparisons', () => {
+  const linksIn = (doc, selector) => [...doc.matchAll(new RegExp(`${selector}.*?</(?:table|ul)>`, 'gs'))].join('');
+
+  it('lists every offer in exactly one topic hub', () => {
+    const counts = new Map(referrals.map((r) => [r.slug, 0]));
+    for (const hub of site.hubs) {
+      const table = linksIn(page(`${hub.slug}/index.html`), '<table class="compare">');
+      for (const r of referrals) if (table.includes(`href="${BASE}${r.slug}/"`)) counts.set(r.slug, counts.get(r.slug) + 1);
+    }
+    for (const [slug, n] of counts) assert.equal(n, 1, `${slug} appears in ${n} hubs`);
+  });
+
+  it('links hubs from the home page and every footer, and puts each offer under its hub in the breadcrumbs', () => {
+    for (const hub of site.hubs) {
+      assert.ok(page('index.html').includes(`<nav class="topics"`) && page('index.html').includes(`href="${BASE}${hub.slug}/"`), hub.slug);
+      for (const name of pagePaths) assert.ok(page(name).match(/<nav aria-label="Topics">.*?<\/nav>/s)?.[0].includes(`href="${BASE}${hub.slug}/"`), `${name} footer → ${hub.slug}`);
+    }
+    for (const r of referrals) {
+      const hub = site.hubs.find((h) => h.categories.includes(r.category));
+      const crumbs = page(`${r.slug}/index.html`).match(/<nav class="crumbs".*?<\/nav>/s)[0];
+      assert.ok(crumbs.includes(`href="${BASE}${hub.slug}/"`), `${r.slug} breadcrumb hub`);
+    }
+  });
+
+  it('compares both offers side by side with a CTA for each', () => {
+    for (const c of site.comparisons) {
+      const doc = page(`${c.slug}/index.html`);
+      const table = doc.match(/<table class="compare compare-vs">.*?<\/table>/s)[0];
+      for (const slug of c.offers) {
+        const r = referrals.find((x) => x.slug === slug);
+        assert.ok(table.includes(r.youGet.headline) && table.includes(r.iGet.headline), `${c.slug} shows ${slug} rewards`);
+        assert.ok(table.includes(`href="${r.url.replaceAll('&', '&amp;')}" rel="sponsored noopener"`), `${c.slug} ${slug} CTA`);
+      }
+    }
+  });
+});
+
+describe('reward changes', () => {
+  const changed = referrals.filter((r) => (r.history ?? []).length > 1);
+
+  it('publishes an Atom feed of reward changes, linked from every page', async () => {
+    const xml = await readFile(path.join(outDir, 'changes.xml'), 'utf8');
+    assert.match(xml, /^<\?xml version="1\.0" encoding="utf-8"\?>\s*<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom">/i);
+    assert.ok(xml.includes(`<link rel="self" type="application/atom+xml" href="${SITE_URL}changes.xml"/>`));
+    const ids = [...xml.matchAll(/<id>(.*?)<\/id>/g)].map(([, id]) => id);
+    assert.equal(new Set(ids).size, ids.length, 'entry ids are unique');
+    assert.ok(changed.length > 0, 'fixture data includes at least one change');
+    for (const r of changed) assert.ok(xml.includes(`${SITE_URL}${r.slug}/`), `${r.slug} change in feed`);
+    for (const name of pagePaths) assert.ok(page(name).includes(`type="application/atom+xml"`), `${name} feed autodiscovery`);
+  });
+
+  it('shows each change with the old reward struck through, on the changes page and the home page', () => {
+    for (const name of ['changes/index.html', 'index.html']) {
+      for (const r of changed) {
+        const item = page(name).match(new RegExp(`<li class="change brand-${r.slug}">.*?</li>`, 's'))?.[0];
+        assert.ok(item, `${name} lists the ${r.slug} change`);
+        const [, previous] = r.history;
+        const old = previous.youGet !== r.youGet.headline ? previous.youGet : previous.iGet;
+        assert.ok(item.includes(`<s>${old.replaceAll('&', '&amp;')}</s>`), `${name} strikes through the old ${r.slug} reward`);
+      }
+    }
+  });
+
+  it('gives every offer page a dated reward history and trust line', () => {
+    for (const r of referrals) {
+      const doc = page(`${r.slug}/index.html`);
+      const timeline = doc.match(/<ol class="timeline">.*?<\/ol>/s)?.[0];
+      assert.equal(timeline?.match(/<li>/g).length, r.history.length, `${r.slug} timeline`);
+      assert.ok(doc.includes(`rewards last changed <time datetime="${r.lastChanged}">`), `${r.slug} trust line`);
+    }
+  });
+});
+
+describe('offer page layout', () => {
+  it('keeps the CTA inside the receipt and adds a hidden-by-default sticky CTA', () => {
+    for (const r of referrals) {
+      const doc = page(`${r.slug}/index.html`);
+      const receipt = doc.match(/<section class="receipt".*?<\/section>/s)?.[0];
+      assert.ok(receipt?.includes(`href="${r.url.replaceAll('&', '&amp;')}" rel="sponsored noopener" data-offer="${r.slug}" data-cta`), `${r.slug} receipt CTA`);
+      assert.match(doc, /<div class="sticky-cta brand-[a-z-]+" data-sticky-cta hidden>/);
+    }
+  });
+
+  it('preloads the self-hosted display font', () => {
+    for (const name of pagePaths) {
+      assert.ok(page(name).includes(`<link rel="preload" href="${BASE}fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>`), name);
+    }
+    assert.match(page('index.html').match(/<style>(.*?)<\/style>/s)[1], new RegExp(`url\\("${BASE}fonts/young-serif\\.woff2"\\)`));
   });
 });
