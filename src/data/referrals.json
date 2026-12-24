@@ -964,5 +964,388 @@
         "iGet": "Naked Wines credit (around £10)"
       }
     ]
+  },
+  {
+    "slug": "milk-and-more",
+    "name": "Milk & More",
+    "category": "Food & recipe boxes",
+    "tagline": "30% off your first 2 weeks of milk and grocery deliveries",
+    "titleHook": "30% Off Your First 2 Weeks",
+    "summary": "Milk, groceries and household essentials delivered to your door, with 30% off your first two weeks and 20% off the two after.",
+    "about": "Milk & More is a UK doorstep delivery service that brings milk in glass bottles alongside eggs, bread, fruit and veg, groceries and household basics. Deliveries arrive on the days you choose and you can change, skip or pause them online. Its refer-a-friend scheme gives new customers a discount on their first weeks of deliveries.",
+    "url": "https://r.milkandmore.co.uk/stephanp-314",
+    "website": "https://www.milkandmore.co.uk",
+    "brandColor": "#3d4d9b",
+    "youGet": {
+      "headline": "30% off your first 2 weeks",
+      "detail": "Sign up through my link and you get 30% off your first 2 weeks of deliveries, followed by 20% off weeks 3 and 4."
+    },
+    "iGet": {
+      "headline": "Reward worth up to £15",
+      "detail": "Once you have created a new account at a new address and spent £20, I am emailed a choice of rewards worth up to £15: a £15 Milk & More voucher, or a £10 Amazon or John Lewis voucher."
+    },
+    "steps": [
+      "Open my Milk & More link.",
+      "Create a new account with your delivery address.",
+      "Choose your products and delivery days; the discount is applied to your first weeks.",
+      "Spend at least £20 on completed deliveries so the referral qualifies."
+    ],
+    "terms": [
+      "For new Milk & More customers creating an account at an address that has not used the service before.",
+      "My reward is only sent once you have spent £20 on completed deliveries.",
+      "Delivery is only available in areas Milk & More covers; check your postcode first.",
+      "The offer can change or end, so you get the discount shown when you sign up."
+    ],
+    "faqs": [
+      {
+        "q": "What is the Milk & More referral offer?",
+        "a": "New customers who sign up through my link get 30% off their first 2 weeks of deliveries and 20% off weeks 3 and 4."
+      },
+      {
+        "q": "Am I locked into a contract?",
+        "a": "No. You choose your delivery days and can change, skip or pause your deliveries online."
+      },
+      {
+        "q": "Can existing Milk & More customers use my link?",
+        "a": "No. The referral is for a new account at a new address."
+      },
+      {
+        "q": "Is there a minimum spend?",
+        "a": "The discount applies to your deliveries, and my reward is only paid once you have spent £20 with Milk & More."
+      }
+    ],
+    "keywords": [
+      "Milk & More referral",
+      "Milk & More refer a friend",
+      "Milk & More discount code",
+      "milk delivery UK offer"
+    ],
+    "sources": [
+      "https://www.milkandmore.co.uk/news/refer-a-friend",
+      "https://www.milkandmore.co.uk/ran-offer-tac"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "30% off your first 2 weeks",
+        "iGet": "Reward worth up to £15"
+      }
+    ]
+  },
+  {
+    "slug": "bloom-and-wild",
+    "name": "Bloom & Wild",
+    "category": "Flowers & gifts",
+    "tagline": "£10 off your first Bloom & Wild order",
+    "titleHook": "£10 Off Your First Order",
+    "summary": "Letterbox flowers and gifts delivered fresh, with £10 off your first order when you use my link.",
+    "about": "Bloom & Wild is a UK florist known for letterbox flowers that arrive in bud and bloom for days, plus plants, hampers and gifts. Orders can be sent to you or to someone else with a personal message. Its referral scheme gives new customers money off a first order.",
+    "url": "https://refer.bloomandwild.com/m/ol/ol9qpobu-steph-pieri",
+    "website": "https://www.bloomandwild.com",
+    "brandColor": "#1f1f1f",
+    "youGet": {
+      "headline": "£10 off your first order",
+      "detail": "New customers who order through my link get £10 off their first Bloom & Wild order."
+    },
+    "iGet": {
+      "headline": "£10 credit",
+      "detail": "When you place your first order, Bloom & Wild emails me £10 credit to use on a future order."
+    },
+    "steps": [
+      "Open my Bloom & Wild link.",
+      "Choose your flowers or gift and add them to your basket.",
+      "Check the £10 referral discount is applied at checkout.",
+      "Place your first order."
+    ],
+    "terms": [
+      "For new Bloom & Wild customers placing their first order.",
+      "The link can stop working if the offer is withdrawn or its limits are reached; Bloom & Wild decides.",
+      "The discount cannot be combined with some other offers; check the terms on the referral page."
+    ],
+    "faqs": [
+      {
+        "q": "What is the Bloom & Wild referral offer?",
+        "a": "New customers who order through my link get £10 off their first order, and I get £10 credit."
+      },
+      {
+        "q": "My link says the offer is no longer available. What now?",
+        "a": "Bloom & Wild can pause or limit referral offers. Check the offer on its site, and see my other gift and flower offers if it has ended."
+      },
+      {
+        "q": "Can I send flowers to someone else?",
+        "a": "Yes. You can send a bouquet or gift to someone else with a personal message."
+      }
+    ],
+    "keywords": [
+      "Bloom & Wild referral",
+      "Bloom and Wild discount code",
+      "Bloom & Wild £10 off",
+      "letterbox flowers offer"
+    ],
+    "sources": [
+      "https://www.bloomandwild.com/help/ordering/referral-reward"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£10 off your first order",
+        "iGet": "£10 credit"
+      }
+    ]
+  },
+  {
+    "slug": "thortful",
+    "name": "Thortful",
+    "category": "Flowers & gifts",
+    "tagline": "30% off your first Thortful card order",
+    "titleHook": "30% Off Your First Order",
+    "summary": "Greeting cards from independent artists, personalised and posted for you, with 30% off your first order.",
+    "about": "Thortful is a UK greeting card and gift marketplace that sells designs by independent artists. You can personalise a card with your own message, have it posted straight to the recipient, and add gifts. Its refer-a-friend scheme gives new customers a discount on a first order.",
+    "url": "https://thortful.mention-me.com/m/ol/fv5bjurc-stephan-pieri",
+    "website": "https://www.thortful.com",
+    "brandColor": "#ef5a2a",
+    "youGet": {
+      "headline": "30% off your first order",
+      "detail": "Use my link and you get 30% off your first Thortful order."
+    },
+    "iGet": {
+      "headline": "Around £5 reward",
+      "detail": "When you place your first order, I receive a reward of around £5. Thortful does not publish this figure prominently, so treat it as approximate."
+    },
+    "steps": [
+      "Open my Thortful link and claim your discount.",
+      "Pick a card or gift and personalise your message.",
+      "Check the 30% discount is applied at checkout.",
+      "Place your first order."
+    ],
+    "terms": [
+      "For new Thortful customers placing a first order.",
+      "The discount may exclude some products or delivery costs; check the referral terms.",
+      "The offer can change or end at any time."
+    ],
+    "faqs": [
+      {
+        "q": "What is the Thortful referral offer?",
+        "a": "New customers who use my link get 30% off their first order."
+      },
+      {
+        "q": "Can I post a card straight to someone else?",
+        "a": "Yes. Thortful can print your personalised card and post it directly to the recipient."
+      },
+      {
+        "q": "Do existing customers get the discount?",
+        "a": "No. It is for first orders from new customers."
+      }
+    ],
+    "keywords": [
+      "Thortful referral",
+      "Thortful 30% off",
+      "Thortful discount code",
+      "personalised cards UK offer"
+    ],
+    "sources": [
+      "https://thortful.mention-me.com/m/ol/fv5bjurc-stephan-pieri"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "30% off your first order",
+        "iGet": "Around £5 reward"
+      }
+    ]
+  },
+  {
+    "slug": "bunches",
+    "name": "Bunches",
+    "category": "Flowers & gifts",
+    "tagline": "£5 in Posy Points off your first Bunches order",
+    "titleHook": "£5 Off Your First Order",
+    "summary": "A family-run UK florist delivering flowers, plants and gifts, with £5 of Posy Points when you join through my link.",
+    "about": "Bunches is a family-run UK online florist, trading since 1989, selling flowers, house plants, hampers, cards and gifts. Customers earn Posy Points on every order, which can be used as a discount on future gifts. Its referral scheme rewards both people in Posy Points.",
+    "url": "https://www.bunches.co.uk/refer/mtwvrrt",
+    "website": "https://www.bunches.co.uk",
+    "brandColor": "#587838",
+    "youGet": {
+      "headline": "£5 in Posy Points",
+      "detail": "Sign up through my link and you get 500 Posy Points (worth £5) to use off your first order."
+    },
+    "iGet": {
+      "headline": "£5 in Posy Points",
+      "detail": "Once you have paid for your first order and not cancelled or returned it, I get £5 worth of Posy Points too."
+    },
+    "steps": [
+      "Open my Bunches link.",
+      "Create your account.",
+      "Choose your flowers or gifts; spend at least £10 so the referral qualifies.",
+      "Redeem your 500 Posy Points against your first order."
+    ],
+    "terms": [
+      "For new Bunches customers aged 18 or over, who do not live at the same address as me.",
+      "My reward is only given if you pay for your order and do not cancel or return it.",
+      "Rewarded Posy Points must be used within two years.",
+      "Each person can receive one referral reward."
+    ],
+    "faqs": [
+      {
+        "q": "What is the Bunches referral offer?",
+        "a": "Both of us get £5 worth of Posy Points: you for signing up through my link, and me once you have placed an eligible first order."
+      },
+      {
+        "q": "What are Posy Points?",
+        "a": "Bunches' reward points, which you collect on orders and redeem as a discount on future gifts. 500 points are worth £5."
+      },
+      {
+        "q": "Is there a minimum spend?",
+        "a": "Yes. The referral needs an order of at least £10 to qualify."
+      }
+    ],
+    "keywords": [
+      "Bunches referral",
+      "Bunches flowers discount",
+      "Bunches Posy Points",
+      "Bunches refer a friend"
+    ],
+    "sources": [
+      "https://www.bunches.co.uk/terms/membership-terms",
+      "https://www.bunches.co.uk/journal/bunches-benefits-refer-a-friend"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£5 in Posy Points",
+        "iGet": "£5 in Posy Points"
+      }
+    ]
+  },
+  {
+    "slug": "truespeed",
+    "name": "Truespeed",
+    "category": "Broadband",
+    "tagline": "£30 cash for you when you switch to Truespeed full-fibre",
+    "titleHook": "£30 Cash Reward",
+    "summary": "Full-fibre broadband with speeds up to 900 Mbps, a fixed price promise and a 30-day money-back guarantee.",
+    "about": "Truespeed is a UK full-fibre broadband provider that installs its own fibre line to your home, with symmetric speeds up to 900 Mbps, a fixed price promise for the length of your contract and a 30-day money-back guarantee. Switching uses One Touch Switch. Its refer-a-friend programme is run by Aklamio, which tracks referrals and pays cash rewards.",
+    "url": "https://aklam.io/smJPwsso",
+    "website": "https://www.truespeed.com",
+    "brandColor": "#d6139a",
+    "youGet": {
+      "headline": "£30 cash reward",
+      "detail": "Order Truespeed through my link and you get a cash reward, currently £30, once your service has been installed and kept past the 30-day money-back guarantee. Aklamio pays it out."
+    },
+    "iGet": {
+      "headline": "£30 cash reward",
+      "detail": "I get the same cash reward, paid on the same terms through Aklamio."
+    },
+    "steps": [
+      "Open my Truespeed referral link.",
+      "Enter your email address so Aklamio can link your order to my referral.",
+      "Check your address and order a package on Truespeed.",
+      "Get installed and keep the service past the 30-day guarantee; the reward is then paid through Aklamio."
+    ],
+    "terms": [
+      "For new Truespeed residential customers ordering through a referral link, at an address Truespeed can connect.",
+      "The reward is only paid once your service has been installed and you keep it beyond the 30-day money-back guarantee.",
+      "Rewards are paid through Aklamio, Truespeed’s referral partner, under its conditions.",
+      "The reward amount can change; you get the amount shown on the referral page when you order."
+    ],
+    "faqs": [
+      {
+        "q": "How much is the Truespeed referral reward?",
+        "a": "You and I each currently get a £30 cash reward when you switch to Truespeed through my link. The amount can change, so check the referral page."
+      },
+      {
+        "q": "When is the reward paid?",
+        "a": "After your service is installed and you have kept it beyond the 30-day money-back guarantee. You can track it in your Aklamio account."
+      },
+      {
+        "q": "Who is Aklamio?",
+        "a": "Aklamio runs Truespeed’s referral programme: it links your order to my referral and pays the cash rewards."
+      }
+    ],
+    "keywords": [
+      "Truespeed referral",
+      "Truespeed refer a friend",
+      "Truespeed £30 reward",
+      "full fibre broadband UK"
+    ],
+    "sources": [
+      "https://www.truespeed.com/refer-a-friend/"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£30 cash reward",
+        "iGet": "£30 cash reward"
+      }
+    ]
+  },
+  {
+    "slug": "myracle",
+    "name": "Myracle",
+    "category": "Wine & drinks",
+    "tagline": "20% off your first Myracle mushroom coffee order",
+    "titleHook": "20% Off Your First Order",
+    "summary": "Mushroom coffee for steady energy and focus, with 20% off your first order when you use my referral.",
+    "about": "Myracle is a UK brand selling coffee blended with adaptogenic mushrooms, aimed at lasting energy, focus and no jitters. You can buy single bags or subscribe. Its referral scheme gives new customers a discount on a first order and rewards the person who referred them.",
+    "url": "https://myracle.refr.cc/default/u/stephanpieri?s=jb&t=cp",
+    "website": "https://myracle.co.uk",
+    "brandColor": "#0b3a2a",
+    "youGet": {
+      "headline": "20% off your first order",
+      "detail": "Use my link and you get 20% off your first Myracle order."
+    },
+    "iGet": {
+      "headline": "20% off my next order",
+      "detail": "When you order, I get 20% off my next Myracle purchase."
+    },
+    "steps": [
+      "Open my Myracle referral link.",
+      "Choose your coffee.",
+      "Check the 20% discount is applied at checkout.",
+      "Place your first order."
+    ],
+    "terms": [
+      "For new Myracle customers placing a first order.",
+      "The discount may not combine with other offers; check the terms at checkout.",
+      "The offer can change or end at any time."
+    ],
+    "faqs": [
+      {
+        "q": "What is the Myracle referral offer?",
+        "a": "New customers who use my link get 20% off their first order, and I get 20% off my next purchase."
+      },
+      {
+        "q": "Do I have to subscribe?",
+        "a": "No. The referral discount applies to a first order; check the checkout for the exact terms."
+      }
+    ],
+    "keywords": [
+      "Myracle referral",
+      "Myracle discount code",
+      "Myracle 20% off",
+      "mushroom coffee UK offer"
+    ],
+    "sources": [
+      "https://myracle.co.uk/pages/refer-a-friend"
+    ],
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
+    "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "20% off your first order",
+        "iGet": "20% off my next order"
+      }
+    ]
   }
 ]

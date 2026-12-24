@@ -225,7 +225,7 @@ describe('build output', () => {
     for (const r of referrals) {
       const svg = page(`${r.slug}/index.html`).match(/<figure class="qr">(<svg[^>]*role="img"[^>]*>.*?<\/svg>)/s)?.[1];
       assert.ok(svg, `${r.slug} QR code`);
-      assert.match(svg, new RegExp(`aria-label="QR code for the ${r.name} referral link"`));
+      assert.match(svg, new RegExp(`aria-label="QR code for the ${r.name.replaceAll('&', '&amp;')} referral link"`));
       const logoHref = svg.match(/<image href="([^"]+)"/)[1];
       assert.ok(existsSync(fileForHref(logoHref)), `${r.slug} QR logo exists`);
       const logo = logoHref.slice(BASE.length);
@@ -284,7 +284,7 @@ describe('build output', () => {
 
 describe('search', () => {
   const searchItems = (name) =>
-    [...page(name).matchAll(/<li data-name="([^"]+)" data-terms="([^"]+)">/g)].map(([, n, terms]) => ({ name: n, terms }));
+    [...page(name).matchAll(/<li data-name="([^"]+)" data-terms="([^"]+)">/g)].map(([, n, terms]) => ({ name: n.replaceAll('&amp;', '&'), terms }));
   const find = (q) =>
     searchItems('index.html')
       .map((item) => ({ name: item.name, score: scoreSearch(q, item.name, item.terms) }))
