@@ -1,0 +1,94 @@
+{
+  "hubs": [
+    {
+      "slug": "money",
+      "name": "Money",
+      "topic": "Banking, Investing & Cashback",
+      "h1": "Money referral codes: banking, investing & cashback",
+      "intro": "Current account bonuses, investment account rewards and cashback sign-up bonuses — compared side by side, with what you get and what I get on every one.",
+      "categories": ["Banking", "Investing", "Cashback"],
+      "faqs": [
+        {
+          "q": "Can I use more than one of these money referral offers?",
+          "a": "Yes. Each provider runs its own referral scheme, so you can claim every offer you are eligible for. Each one has its own conditions, listed under “Good to know” on its offer page."
+        },
+        {
+          "q": "Do I need to switch my main bank account to get a bonus?",
+          "a": "It depends on the provider. Some rewards only need a new account and a first payment, others need a deposit or a minimum balance. Each offer page spells out exactly what you need to do."
+        }
+      ]
+    },
+    {
+      "slug": "home-and-utilities",
+      "name": "Home & utilities",
+      "topic": "Energy, Broadband & VPN",
+      "h1": "Home & utilities referral codes: energy, broadband & VPN",
+      "intro": "Account credit for switching energy or broadband, plus a privacy-first VPN — every reward compared side by side, with what you get and what I get.",
+      "categories": ["Energy", "Broadband", "VPN & privacy"],
+      "faqs": [
+        {
+          "q": "Does switching through a referral link cost more?",
+          "a": "No. You pay the provider’s normal prices. The referral only adds the reward shown, and any reward I receive is paid by the provider, not by you."
+        },
+        {
+          "q": "When is the switching reward paid?",
+          "a": "Each provider pays at a different point, usually once your account is live. The offer pages explain when the reward arrives and what you need to do first."
+        }
+      ]
+    },
+    {
+      "slug": "food-and-pets",
+      "name": "Food & pets",
+      "topic": "Recipe Boxes & Dog Food",
+      "h1": "Food & pet referral codes: recipe boxes & dog food",
+      "intro": "First-box discounts on recipe kits and fresh dog food — what you save, and what I get when you order through my link.",
+      "categories": ["Food & recipe boxes", "Pets"],
+      "faqs": [
+        {
+          "q": "Am I locked into a subscription after the discounted box?",
+          "a": "No. Both services listed here are flexible subscriptions, so you can change, skip, pause or cancel deliveries from your account."
+        },
+        {
+          "q": "Can I use a referral code if I have ordered before?",
+          "a": "Usually not. These first-box discounts are for new customers only — each offer page lists who qualifies."
+        }
+      ]
+    },
+    {
+      "slug": "sell-and-earn",
+      "name": "Sell & earn",
+      "topic": "Selling, Car Sales & Hosting",
+      "h1": "Sell & earn referral codes: second-hand, cars & hosting",
+      "intro": "Earn from things you already have — sell clothes, sell your car or host your home — with a referral reward on top where one exists.",
+      "categories": ["Fashion & second-hand", "Cars", "Hosting"],
+      "faqs": [
+        {
+          "q": "Do I have to buy anything to get these rewards?",
+          "a": "It depends on the service. Some rewards follow your first purchase or sale, others your first booking as a host. Each offer page lists exactly what triggers the reward."
+        },
+        {
+          "q": "Why list offers with no extra bonus for you?",
+          "a": "Because the service is worth using anyway, and I would rather be upfront than hide it. Those offers say plainly that you get the standard deal."
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "slug": "topcashback-vs-quidco",
+      "offers": ["topcashback", "quidco"],
+      "hub": "money",
+      "intro": "Both are free UK cashback sites, and both pay new members a bonus when they join through a referral link. Here is how the two referral offers compare, using the same checked details as each offer page.",
+      "faqs": [
+        {
+          "q": "Can I join both TopCashback and Quidco?",
+          "a": "Yes. They are separate companies, so you can join both and claim each referral bonus as long as you meet each site’s conditions."
+        },
+        {
+          "q": "Which cashback site should I choose?",
+          "a": "Many people join both and start each purchase from whichever pays more cashback for that retailer. The table above shows which bonus is quicker for you to unlock."
+        }
+      ]
+    }
+  ]
+}

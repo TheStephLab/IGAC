@@ -58,7 +58,15 @@
       "https://help.butternutbox.com/en/articles/10533686-refer-a-friend",
       "https://butternutbox.com/en-gb/terms-and-conditions/refer-a-friend"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "Discount on your first box",
+        "iGet": "Discount on my next box"
+      }
+    ]
   },
   {
     "slug": "gousto",
@@ -119,7 +127,20 @@
     "sources": [
       "https://www.gousto.co.uk/raf/?promo_code=STEPH45479462"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "65% off your first box + discounts on boxes 2–8",
+        "iGet": "Gousto credit (around £20)"
+      },
+      {
+        "date": "2026-12-23",
+        "youGet": "Big discount on your first box + money off for 2 months",
+        "iGet": "Gousto credit (around £20)"
+      }
+    ]
   },
   {
     "slug": "vinted",
@@ -178,7 +199,15 @@
     "sources": [
       "https://www.vinted.co.uk/help/1591"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "Up to £15 in Vinted vouchers",
+        "iGet": "The same — up to £15 in vouchers"
+      }
+    ]
   },
   {
     "slug": "monzo",
@@ -236,7 +265,20 @@
     "sources": [
       "https://join.monzo.com/c/016y5944"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "Cash bonus of up to £50",
+        "iGet": "The same cash bonus as you"
+      },
+      {
+        "date": "2026-12-23",
+        "youGet": "A cash bonus — up to £20",
+        "iGet": "The same cash bonus as you"
+      }
+    ]
   },
   {
     "slug": "octopus-energy",
@@ -296,7 +338,15 @@
     "sources": [
       "https://share.octopus.energy/dusky-lemur-13"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£50 account credit",
+        "iGet": "£50 account credit"
+      }
+    ]
   },
   {
     "slug": "motorway",
@@ -356,7 +406,15 @@
     "sources": [
       "https://help.motorway.co.uk/hc/en-gb/articles/7745221365788-How-does-Motorway-s-refer-a-friend-scheme-work"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£50 Amazon.co.uk gift card",
+        "iGet": "£50 Amazon.co.uk gift card"
+      }
+    ]
   },
   {
     "slug": "airvpn",
@@ -417,7 +475,15 @@
     "sources": [
       "https://airvpn.org/faq/referrals/"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "Standard pricing — no extra discount",
+        "iGet": "20% of your first purchase as AirVPN credit"
+      }
+    ]
   },
   {
     "slug": "airbnb",
@@ -478,7 +544,15 @@
     "sources": [
       "https://www.airbnb.co.uk/help/article/3872"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "Airbnb’s standard host offer — no extra bonus",
+        "iGet": "A cash reward from Airbnb after your first booking"
+      }
+    ]
   },
   {
     "slug": "aj-bell",
@@ -540,7 +614,15 @@
       "https://ajbell.mention-me.com/m/ol/kj9reyey-steph-pieri",
       "https://www.ajbell.co.uk/investment/accounts/offers/raf"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£100 Amazon.co.uk gift card",
+        "iGet": "£100 Amazon.co.uk gift card"
+      }
+    ]
   },
   {
     "slug": "lloyds-bank",
@@ -600,7 +682,15 @@
     "sources": [
       "https://www.lloydsbank.com/current-accounts/refer-a-friend.html"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£30 cash",
+        "iGet": "£30 cash"
+      }
+    ]
   },
   {
     "slug": "topcashback",
@@ -660,7 +750,15 @@
       "https://www.topcashback.co.uk/ref/member1295284421137",
       "https://www.topcashback.co.uk/referrals/terms/"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£10 sign-up bonus",
+        "iGet": "Up to £25 cashback"
+      }
+    ]
   },
   {
     "slug": "quidco",
@@ -720,7 +818,15 @@
       "https://support.quidco.com/en/articles/4126465-sharing-the-cashback-love-refer-a-friend-to-quidco",
       "https://www.quidco.com/article/refer-a-friend/"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£10 referral bonus",
+        "iGet": "Up to £25 referral bonus"
+      }
+    ]
   },
   {
     "slug": "fusion-fibre",
@@ -780,6 +886,14 @@
     "sources": [
       "https://www.fusionfibregroup.co.uk/refer-and-earn"
     ],
-    "lastChecked": "2026-12-23"
+    "lastChecked": "2026-12-23",
+    "lastChanged": "2026-12-23",
+    "history": [
+      {
+        "date": "2026-12-23",
+        "youGet": "£40 cash reward",
+        "iGet": "£40 cash reward"
+      }
+    ]
   }
 ]

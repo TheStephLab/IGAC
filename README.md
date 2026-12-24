@@ -6,23 +6,34 @@ A tiny, fast, static site: every offer gets its own SEO-optimised page, and ever
 
 ## What you get out of the box
 
-- **Pre-rendered HTML** for the home page, one page per service (`/gousto/`, `/monzo/` …), a privacy & cookie policy (`/privacy/`) and a 404 page. Each page inlines its critical CSS, so it is ~8 kB gzipped and needs no render-blocking requests.
+- **Pre-rendered HTML** for:
+  - the home page
+  - one page per service (`/gousto/`, `/monzo/` …)
+  - topic hubs (`/money/`, `/food-and-pets/` …) and head-to-head comparisons (`/topcashback-vs-quidco/`)
+  - a reward-changes log (`/changes/`)
+  - a privacy & cookie policy (`/privacy/`) and a 404 page
+
+  Each page inlines its critical CSS, so it needs no render-blocking requests.
 - **SEO**:
   - unique titles kept to about 60 characters and sentence-aware descriptions of about 160 characters, generated from the data
   - canonical and hreflang tags, Open Graph and Twitter cards
   - per-page 1200×630 social images, rendered at build time
   - JSON-LD (`WebSite`, `Person`, `CollectionPage`/`ItemList`, `FAQPage`, `BreadcrumbList`, `HowTo`)
-  - `sitemap.xml` with `lastmod`, plus `robots.txt` and `llms.txt`
+  - `sitemap.xml` with `lastmod` set to when each offer's rewards last changed, plus `robots.txt` and `llms.txt`
+  - topic hubs and comparisons that interlink every offer, linked from every footer
+  - an Atom feed of reward changes (`changes.xml`), advertised on every page
 - **Compliance**:
   - referral links use `rel="sponsored"`
-  - every offer shows "You get" next to "I get", with a last-checked date
+  - every offer shows "You get" next to "I get", with last-checked and last-changed dates and a dated reward history
   - a privacy & cookie policy (no cookies here; providers apply their own), which some programmes, such as TopCashback, require before you promote a link on your own site. Update `PRIVACY_UPDATED` in `src/templates/pages.js` whenever you change its wording.
 - **QR codes**: every offer page has a QR code for its referral link, so desktop visitors can open it on their phone. The codes are generated at build time as inline SVG, with no runtime JavaScript. They use error-correction level H, rounded finder eyes, ink tinted with the brand colour (darkened to at least 7:1 contrast on white) and the brand logo in the centre. A test scans every shipped code with jsQR to confirm it decodes to the exact referral URL.
+- **Design**: each offer is a brand-tinted "receipt" (you get / I get, a cut-here code and the CTA) set in a self-hosted [Young Serif](https://github.com/noirblancrouge/YoungSerif) display face. On phones, a sticky "Get offer" bar appears once you scroll past the receipt.
 - **Performance & resilience**:
   - a hash-based Content Security Policy
   - Speculation Rules prerendering for instant navigation
+  - logos resized to 96/144 px WebP with `srcset`, and a 21 kB WOFF2 display font that is preloaded with `font-display: optional` and a metric-matched fallback, so it never shifts the layout
   - an installable PWA manifest
-  - a service worker that serves network-first pages and keeps the site working offline
+  - a service worker that serves network-first pages and keeps the site working offline. It precaches only the shell; logos and the font are cached too unless the visitor has Save-Data on.
 - **Accessibility**:
   - semantic landmarks and a skip link
   - visible focus styles
@@ -40,7 +51,7 @@ The home page and 404 page have a search box that filters and ranks the offer ca
 - **Shortcuts**:
   - press <kbd>/</kbd> to focus the box and <kbd>Esc</kbd> to clear it
   - the header "Search" link jumps to it from any page
-- **Shareable**: the query is mirrored to `?q=`, so `/?q=vpn` deep-links to the results. The homepage advertises this to search engines as a `WebSite` `SearchAction`.
+- **Shareable**: the query is mirrored to `?q=`, so `/?q=vpn` deep-links to the results. (Google retired the sitelinks search box in 2024, so the site no longer advertises a `SearchAction`.)
 
 The ranking logic lives in [`src/lib/search.js`](src/lib/search.js) and is unit-tested in Node. The build inlines the same functions into the page script, so the tests and the browser run identical code.
 
@@ -66,20 +77,33 @@ Add an object to [`src/data/referrals.json`](src/data/referrals.json). [`src/ref
   terms: ['New customers only', '…'],
   faqs: [{ q: 'Question?', a: 'Answer.' }],
   lastChecked: '2026-12-23',       // keep this honest — it is shown on the page
+  lastChanged: '2026-12-23',       // when You get / I get last changed (drives sitemap lastmod)
+  history: [{ date: '2026-12-23', youGet: '£20 bonus', iGet: '£20 bonus' }], // newest first; [0] matches the headlines
   keywords: ['optional', 'extra keywords'], // also boosts on-site search
   titleHook: 'Short Title Hook',   // optional; used if the headline makes the title too long
   sources: ['https://example.com/refer-a-friend'], // optional; official pages the daily offer check reads
 }
 ```
 
+The `category` must belong to a hub in [`src/data/hubs.json`](src/data/hubs.json). The build fails until it does, so every offer is reachable from a topic page. When you change a headline by hand, add a new entry to the front of `history` and update `lastChanged`; the offer check does this for you.
+
 Open a pull request to `main`. When it merges, the site rebuilds and deploys itself.
+
+### Topic hubs and comparisons
+
+[`src/data/hubs.json`](src/data/hubs.json) defines:
+- `hubs`: topic pages such as `/money/`. Each one lists the `categories` it covers and has its own `h1`, `intro` and `faqs`. Every referral category must be in exactly one hub.
+- `comparisons`: head-to-head pages such as `/topcashback-vs-quidco/`, naming two `offers` (by slug), the `hub` they belong to, an `intro` and `faqs`.
+
+Slugs must be unique across hubs, comparisons and offers, and must not clash with the build's own paths (`privacy`, `changes`, `og`, `icons`, `logos`, `fonts`). Validation catches all of this at build time.
 
 ### Logos
 
-Put the brand's square app icon at `src/assets/logos/<slug>.png` (or `.jpg` / `.svg`). Ideally use the brand's own `apple-touch-icon` at 144–180 px and under about 8 kB. The build:
-- copies the icon to `/logos/` and precaches it for offline use
-- shows it on the card, the detail page, the QR code and the Open Graph image
-- lists it as the brand's `logo` in JSON-LD
+Put the brand's square app icon at `src/assets/logos/<slug>.png` (or `.jpg` / `.webp` / `.svg`). Ideally use the brand's own `apple-touch-icon` at 144–180 px. The build:
+- converts raster icons to 96 px and 144 px WebP and serves them with `srcset` (SVGs are copied as-is)
+- caches them for offline use, unless the visitor has Save-Data on
+- shows them on the card, the detail page, the QR code and the Open Graph image
+- lists the 144 px version as the brand's `logo` in JSON-LD
 
 If a referral has no logo, the build warns and falls back to a lettered tile in `brandColor`. Pick `brandColor` from the logo so the page tint matches the brand. Logos are trademarks of their owners and are shown only to identify each service.
 
@@ -87,8 +111,8 @@ If a referral has no logo, the build warns and falls back to a lettered tile in 
 
 | Command | What it does |
 | --- | --- |
-| `npm ci` | Install the dev dependencies (`@resvg/resvg-js` renders social images; `playwright` is used only by the offer check). |
-| `npm test` | Unit tests plus a full build smoke test (links, metadata, CSP hashes, sitemap, PWA). |
+| `npm ci` | Install the dev dependencies (`@resvg/resvg-js` renders social images, `sharp` resizes logos, `playwright` is used only by the offer check). |
+| `npm test` | Unit tests plus a full build smoke test (links, metadata, CSP hashes, sitemap, feed, hubs, PWA). |
 | `npm run build` | Build to `dist/`. Set `SITE_URL` for canonical URLs (default `http://localhost:8080/`). |
 | `npm run serve` | Serve `dist/` the way GitHub Pages does, including the 404 page. |
 | `npm start` | Build, then serve. |
@@ -126,7 +150,7 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
    - any new figure appears in the source
    - the result still passes the build's validation
 
-   Edits apply all-or-nothing per offer. Confirmed offers get their `lastChecked` date refreshed once a week.
+   Edits apply all-or-nothing per offer. When a headline changes, the guard also sets `lastChanged` and adds the old and new rewards to the offer's `history`, which feeds the `/changes/` page, the Atom feed and the sitemap's `lastmod`. Confirmed offers get their `lastChecked` date refreshed once a week.
 3. **Publish**: when the data changed, a second job replaces only `src/data/referrals.json`, runs the tests and build, and opens a pull request with the report. It squash-merges the PR, deletes the branch and starts the Pages deploy.
 4. **Notify**: if any proposal was rejected, couldn't be verified, or an offer hasn't been confirmed for 60 days, a single issue labelled `offer-check` lists them. It closes itself once everything checks out.
 
@@ -148,12 +172,14 @@ SITE_URL=http://localhost:8080/IGAC/ npm start
 ```
 src/
   data/referrals.json ← the data (edit this; the offer check updates it too)
+  data/hubs.json      topic hubs and comparison pages
   referrals.js        loads and documents the data
   config.js           site name, author, theme, env handling
-  build.js            renders pages, images, sitemap, manifest, service worker
+  build.js            renders pages, images, feed, sitemap, manifest, service worker
   lib/                html escaping, SEO, search, QR, URL, colour, minify, validation helpers
   templates/          layout, page and component templates, social image SVGs
   assets/             styles.css, client.js, sw.js (template)
+  assets/fonts/       Young Serif (SIL Open Font License)
   assets/logos/       one square brand icon per referral slug
 scripts/              build, local preview server and the offer checker
 test/                 node:test suites

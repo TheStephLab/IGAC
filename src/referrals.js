@@ -18,16 +18,27 @@ import { readFileSync } from 'node:fs';
  *   summary: string, about: string, url: string, website: string, code?: string,
  *   brandColor: string, youGet: Reward, iGet: Reward, steps: string[], terms: string[],
  *   faqs: Faq[], lastChecked: string, keywords?: string[], titleHook?: string, seoTitle?: string, seoDescription?: string,
- *   sources?: string[],
+ *   sources?: string[], lastChanged?: string, history?: { date: string, youGet: string, iGet: string }[],
  * }} Referral
  *
  * `titleHook` is a short (≲25 chars) version of `youGet.headline` for the page title, used when the
  * headline would push the title past ~60 characters. `seoTitle`/`seoDescription` override everything.
  * `sources` lists the official pages (https) the offer checker reads to confirm the current rewards;
- * it defaults to the referral `url`.
+ * it defaults to the referral `url`. `lastChanged` is the date the headline rewards last changed and
+ * `history` holds newest-first headline snapshots (history[0] must match the live headlines); the
+ * offer checker maintains both and they feed the changes page, Atom feed and sitemap dates.
  */
 
 export const DATA_FILE = new URL('./data/referrals.json', import.meta.url);
 
 /** @type {Referral[]} */
 export const referrals = JSON.parse(readFileSync(DATA_FILE, 'utf8'));
+
+/**
+ * Topic hubs (/money/ etc.) group referral categories; comparisons pit two offers against each other.
+ * Every referral category must belong to exactly one hub — the build fails otherwise.
+ * @typedef {{ slug: string, name: string, topic: string, h1: string, intro: string, categories: string[], faqs: Faq[] }} Hub
+ * @typedef {{ slug: string, offers: [string, string], hub: string, intro: string, faqs: Faq[] }} Comparison
+ * @type {{ hubs: Hub[], comparisons: Comparison[] }}
+ */
+export const site = JSON.parse(readFileSync(new URL('./data/hubs.json', import.meta.url), 'utf8'));

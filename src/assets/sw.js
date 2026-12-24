@@ -2,10 +2,20 @@
 const PREFIX = '__PREFIX__';
 const CACHE = `${PREFIX}__VERSION__`;
 const PRECACHE = __PRECACHE__;
+const OPTIONAL = __OPTIONAL__;
 const OFFLINE_FALLBACK = '__OFFLINE__';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then(async (cache) => {
+        await cache.addAll(PRECACHE);
+        // Logos and the display font make offline pages look right, but are not worth it on a metered connection.
+        if (!self.navigator.connection?.saveData) await cache.addAll(OPTIONAL).catch(() => {});
+      })
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {

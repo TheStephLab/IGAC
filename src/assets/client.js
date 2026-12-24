@@ -26,6 +26,27 @@
   for (const button of document.querySelectorAll('button[data-copy]')) button.hidden = false;
   for (const element of document.querySelectorAll('[data-enhance]')) element.hidden = false;
 
+  // Mobile sticky CTA: shown only once every in-page CTA has scrolled out of view above the viewport.
+  const sticky = document.querySelector('[data-sticky-cta]');
+  const anchors = [...document.querySelectorAll('[data-cta]')];
+  if (sticky && anchors.length && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const update = () => {
+      const passed = visible.size === 0 && anchors[0].getBoundingClientRect().bottom < 0;
+      if (passed) sticky.dataset.show = '';
+      else delete sticky.dataset.show;
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      update();
+    });
+    for (const anchor of anchors) observer.observe(anchor);
+    sticky.hidden = false;
+  }
+
   /* @search-lib — build.js inlines normaliseSearch, isNearMatch and scoreSearch from src/lib/search.js here. */
 
   const searchBox = document.querySelector('[data-search-list]');
