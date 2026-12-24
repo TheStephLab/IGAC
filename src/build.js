@@ -116,6 +116,15 @@ Disallow: ${basePath}stats/
 Sitemap: ${absoluteUrl(siteUrl, 'sitemap.xml')}
 `;
 
+/** Offers taken off the site → the hub they lived in. Their old URLs 301 there, so existing links and rankings carry over. */
+export const RETIRED_OFFERS = { airbnb: 'sell-and-earn/' };
+
+/** Cloudflare static-asset redirects (`_redirects`), applied before any file is served. */
+export const redirectsFile = (basePath, retired = RETIRED_OFFERS) =>
+  Object.entries(retired)
+    .map(([slug, target]) => `${basePath}${slug}/* ${basePath}${target} 301\n${basePath}${slug} ${basePath}${target} 301\n`)
+    .join('');
+
 /** Runs before first paint so a saved light/dark choice never flashes the system theme. Hashed into the CSP. */
 const THEME_BOOT =
   "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}";
@@ -245,6 +254,7 @@ export const build = async ({
   files.set('robots.txt', robotsTxt(config));
   files.set('llms.txt', llmsTxt(config, cat));
   files.set('_headers', headersFile(config.basePath));
+  files.set('_redirects', redirectsFile(config.basePath));
 
   const version = createHash('sha256');
   for (const [name, content] of [...files].sort(([a], [b]) => a.localeCompare(b))) version.update(name).update(content);

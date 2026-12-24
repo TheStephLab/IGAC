@@ -5,6 +5,12 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
 const isIsoDate = (v) => ISO_DATE.test(v ?? '') && !Number.isNaN(Date.parse(v));
 
+/** Hedges and catch-alls that hide the real figure ("up to £50", "around £20", "discount on your first box"). */
+const VAGUE = /\b(?:up to|around|approx(?:\.|imately)?|roughly|circa|about £|varies|the same|a discount|discounts? on|money off|big discount)\b/i;
+/** A headline must name a number, unless it says plainly that there is no extra reward. */
+const isExplicitOffer = (v) => isNonEmptyString(v) && !VAGUE.test(v) && (/\d/.test(v) || /\bno extra\b/i.test(v));
+const isUnhedged = (v) => !VAGUE.test(v ?? '');
+
 const isHttpsUrl = (v) => {
   try {
     return new URL(v).protocol === 'https:';
@@ -68,7 +74,13 @@ export const findReferralProblems = (referrals) => {
     }
     for (const side of ['youGet', 'iGet']) {
       req(`${side}.headline`, isNonEmptyString(r[side]?.headline), 'is required');
+      if (isNonEmptyString(r[side]?.headline)) {
+        req(`${side}.headline`, isExplicitOffer(r[side].headline), 'must state the exact offer (e.g. "50% off your first box", "£20 credit") — no "up to", "around" or "a discount"');
+      }
       req(`${side}.detail`, isNonEmptyString(r[side]?.detail), 'is required');
+    }
+    for (const field of ['tagline', 'titleHook', 'seoTitle', 'seoDescription']) {
+      if (isNonEmptyString(r[field])) req(field, isUnhedged(r[field]), 'must state the exact offer — no "up to", "around" or "a discount"');
     }
     for (const list of ['steps', 'terms']) {
       req(list, Array.isArray(r[list]) && r[list].length > 0 && r[list].every(isNonEmptyString), 'must be a non-empty list of strings');

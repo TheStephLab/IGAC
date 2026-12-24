@@ -3,7 +3,7 @@
     "slug": "butternut-box",
     "name": "Butternut Box",
     "category": "Pets",
-    "tagline": "Discount on your first box of fresh dog food",
+    "tagline": "50% off your first box of fresh dog food",
     "summary": "Fresh, gently cooked dog food made with human-quality ingredients, portioned for your dog and delivered to your door.",
     "about": "Butternut Box makes fresh dog food from real meat, fish and vegetables, gently steam-cooked rather than ultra-processed. Each plan is tailored to your dog’s breed, age, weight and activity level, and meals arrive frozen in pre-portioned pouches. Butternut Box is a certified B Corp and donates a meal to a dog in need for every new customer who signs up through a referral.",
     "url": "https://butternutbox.com/Stephan22",
@@ -11,22 +11,23 @@
     "code": "Stephan22",
     "brandColor": "#ffd54d",
     "youGet": {
-      "headline": "Discount on your first box",
-      "detail": "Sign up through my link (or enter code Stephan22 in the discount code box at checkout) and a discount is applied to your first box automatically. The exact discount is shown at checkout and changes from time to time."
+      "headline": "50% off your first box",
+      "detail": "Sign up through my link (or enter code Stephan22 in the discount code box at checkout) and 50% is taken off your first box automatically. The discounted price is shown at checkout before you pay."
     },
     "iGet": {
-      "headline": "Discount on my next box",
-      "detail": "Once your first box is ordered, I get a discount on my next box. Butternut Box also donates a meal to a dog in need for every new sign-up."
+      "headline": "60% off my next box",
+      "detail": "Once your first box is ordered, I get 60% off my next box. Butternut Box also donates a meal to a dog in need for every new sign-up."
     },
     "steps": [
       "Open my Butternut Box referral link.",
       "Tell Butternut about your dog — breed, age, weight and activity — to get a tailored plan.",
-      "At checkout, check your discount has been applied (or enter Stephan22 in the discount code box).",
+      "At checkout, check 50% has been taken off your first box (or enter Stephan22 in the discount code box).",
       "Order your first box and choose a delivery date."
     ],
     "terms": [
       "For new Butternut Box customers only.",
-      "The discount amount is set by Butternut Box and may vary over time — the current offer is shown at checkout.",
+      "Butternut Box sets the referral discount and can change it; the discount shown at checkout is the one that applies.",
+      "Referrers can earn at most £250 of referral discounts a year.",
       "It is a flexible subscription: you can change, pause or cancel deliveries from your account."
     ],
     "faqs": [
@@ -36,7 +37,7 @@
       },
       {
         "q": "How much discount do I get with a Butternut Box referral code?",
-        "a": "Referral codes give a discount on your first box. Butternut Box changes the amount from time to time, and the exact discount is shown at checkout before you pay."
+        "a": "My referral code gives you 50% off your first box. The discounted price is shown at checkout before you pay."
       },
       {
         "q": "Can existing customers use a Butternut Box referral code?",
@@ -50,23 +51,29 @@
     "keywords": [
       "Butternut Box referral code",
       "Butternut Box discount code",
-      "Butternut Box first box discount",
+      "Butternut Box 50% off",
       "fresh dog food UK"
     ],
     "sources": [
-      "https://butternutbox.com/Stephan22",
+      "https://help.butternutbox.com/en/articles/10559424-unlocking-discounts",
       "https://help.butternutbox.com/en/articles/10533686-refer-a-friend",
       "https://butternutbox.com/en-gb/terms-and-conditions/refer-a-friend"
     ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "50% off your first box",
+        "iGet": "60% off my next box"
+      },
       {
         "date": "2026-12-23",
         "youGet": "Discount on your first box",
         "iGet": "Discount on my next box"
       }
-    ]
+    ],
+    "titleHook": "50% Off Your First Box"
   },
   {
     "slug": "gousto",
@@ -79,14 +86,14 @@
     "website": "https://www.gousto.co.uk",
     "code": "STEPH45479462",
     "brandColor": "#e4002b",
-    "titleHook": "65% Off First Box + More Discounts",
+    "titleHook": "65% Off Your First Box",
     "youGet": {
-      "headline": "65% off your first box + discounts on boxes 2–8",
+      "headline": "65% off box 1, 40% off box 2, 25% off boxes 3–8",
       "detail": "My referral link gives you 65% off your first box, 40% off your second box and 25% off boxes 3–8."
     },
     "iGet": {
-      "headline": "Gousto credit (around £20)",
-      "detail": "Once your first box is ordered, I receive Gousto credit — currently around £20 per friend. It can only be spent on Gousto boxes and expires after three months."
+      "headline": "£20 Gousto credit",
+      "detail": "Once your first box can no longer be cancelled (3 days before delivery), I receive £20 of Gousto credit. It can only be spent on Gousto boxes and expires after three months."
     },
     "steps": [
       "Open my Gousto referral link — the discount is applied automatically (or enter code STEPH45479462 at checkout).",
@@ -125,11 +132,17 @@
       "Gousto refer a friend"
     ],
     "sources": [
-      "https://www.gousto.co.uk/raf/?promo_code=STEPH45479462"
+      "https://www.gousto.co.uk/raf/?promo_code=STEPH45479462",
+      "https://cook.gousto.co.uk/raf-tcs/"
     ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "65% off box 1, 40% off box 2, 25% off boxes 3–8",
+        "iGet": "£20 Gousto credit"
+      },
       {
         "date": "2026-12-23",
         "youGet": "65% off your first box + discounts on boxes 2–8",
@@ -146,19 +159,19 @@
     "slug": "vinted",
     "name": "Vinted",
     "category": "Fashion & second-hand",
-    "tagline": "Up to £15 in vouchers for selling your first items",
+    "tagline": "£15 in vouchers for listing and selling your first items",
     "summary": "A second-hand marketplace for clothes, shoes, accessories, homeware and more. Sellers pay no selling fees, and buyers are covered by Buyer Protection.",
     "about": "Vinted is an online marketplace for buying and selling pre-loved items, from clothing and shoes to electronics, books and homeware. Listing is free and sellers keep everything they earn, while buyers pay a small Buyer Protection fee plus postage. It is one of the easiest ways to declutter, make some money and shop more sustainably.",
     "url": "https://www.vinted.co.uk/invite/stephan.pieri/r6HPRV7C7JMEK12mnq493mxij30j24gzc",
     "website": "https://www.vinted.co.uk",
     "brandColor": "#007782",
     "youGet": {
-      "headline": "Up to £15 in Vinted vouchers",
+      "headline": "£15 in Vinted vouchers",
       "detail": "You get a £5 voucher when you list 3 items within 7 days of registering, plus two more £5 vouchers (£10) when you make your first sale using Buy now within 30 days."
     },
     "iGet": {
-      "headline": "The same — up to £15 in vouchers",
-      "detail": "I earn exactly the same vouchers as you, at the same milestones."
+      "headline": "£15 in Vinted vouchers",
+      "detail": "I earn the same vouchers as you, at the same milestones: £5 when you list 3 items and £10 when you make your first sale."
     },
     "steps": [
       "Open my Vinted invite link in a web browser (not inside the Vinted app).",
@@ -179,7 +192,7 @@
       },
       {
         "q": "How much can I get from a Vinted referral?",
-        "a": "Up to £15 in Vinted vouchers: £5 for listing 3 items in your first week and £10 (two £5 vouchers) for your first sale in your first month."
+        "a": "£15 in Vinted vouchers: £5 for listing 3 items in your first week and £10 (two £5 vouchers) for your first sale in your first month."
       },
       {
         "q": "Is there a Vinted referral code?",
@@ -197,11 +210,17 @@
       "Vinted £15 voucher"
     ],
     "sources": [
-      "https://www.vinted.co.uk/help/1591"
+      "https://www.vinted.co.uk/help/1591",
+      "https://www.vinted.co.uk/help/3/95-using-a-referral-voucher"
     ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£15 in Vinted vouchers",
+        "iGet": "£15 in Vinted vouchers"
+      },
       {
         "date": "2026-12-23",
         "youGet": "Up to £15 in Vinted vouchers",
@@ -213,19 +232,19 @@
     "slug": "monzo",
     "name": "Monzo",
     "category": "Banking",
-    "tagline": "Get up to £50 when you sign up for Monzo",
+    "tagline": "Get £5, £10 or £20 when you sign up for Monzo",
     "summary": "A UK digital bank with a free current account, instant spending notifications, savings Pots and built-in budgeting tools. Eligible deposits are FSCS protected.",
     "about": "Monzo is a UK-licensed bank that runs entirely from an app. A personal current account is free to open and includes a contactless debit card, real-time notifications, Pots for setting money aside, bill splitting and spending insights. Paid plans add extras such as higher interest and travel insurance, but you do not need one to get the referral reward.",
     "url": "https://join.monzo.com/c/016y5944",
     "website": "https://monzo.com",
     "brandColor": "#ff4f40",
     "youGet": {
-      "headline": "Cash bonus of up to £50",
-      "detail": "Sign up for Monzo and make your first card payment within 30 days to get up to £50. You must be a UK resident and cannot have had or previously applied for Monzo."
+      "headline": "£5, £10 or £20 cash",
+      "detail": "Sign up for Monzo through my link and make a card payment within 30 days to get a cash reward: £5 (94% of rewards), £10 (5%) or £20 (1%). You must be a UK resident and cannot have had or previously applied for Monzo."
     },
     "iGet": {
-      "headline": "The same cash bonus as you",
-      "detail": "When your account is set up and you meet the conditions, I receive exactly the same randomly selected reward that you do."
+      "headline": "£5, £10 or £20 cash",
+      "detail": "When your account is set up and you meet the conditions, I receive the same randomly selected amount that you do."
     },
     "steps": [
       "Open my Monzo invite link on your phone.",
@@ -236,7 +255,7 @@
     "terms": [
       "For UK residents who have not had or applied for Monzo before.",
       "Sign up with the same phone number used to accept the invite.",
-      "You can get up to £50 after making your first card payment within 30 days."
+      "Your reward is £5, £10 or £20, chosen at random (94%, 5% and 1% of rewards), after your first card payment within 30 days."
     ],
     "faqs": [
       {
@@ -245,7 +264,7 @@
       },
       {
         "q": "How much is the Monzo referral bonus?",
-        "a": "You can get up to £50 after signing up and making your first card payment within 30 days."
+        "a": "You get £5, £10 or £20, chosen at random, after signing up and making your first card payment within 30 days. Most rewards (94%) are £5."
       },
       {
         "q": "Is there a Monzo referral code?",
@@ -260,14 +279,20 @@
       "Monzo referral",
       "Monzo referral bonus",
       "Monzo invite link",
-      "Monzo sign up bonus"
+      "Monzo £20 sign up bonus"
     ],
     "sources": [
-      "https://join.monzo.com/c/016y5944"
+      "https://join.monzo.com/c/016y5944",
+      "https://monzo.com/legal/referral-scheme-h/terms-and-conditions"
     ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£5, £10 or £20 cash",
+        "iGet": "£5, £10 or £20 cash"
+      },
       {
         "date": "2026-12-23",
         "youGet": "Cash bonus of up to £50",
@@ -303,7 +328,7 @@
       "Open my Octopus Energy referral link — the £50 credit is attached automatically.",
       "Get a quote with your postcode and choose a tariff.",
       "Complete the sign-up online and set up your monthly Direct Debit.",
-      "Your £50 credit lands roughly four weeks later, once your switch is complete."
+      "Your £50 credit lands four weeks later, once your switch is complete."
     ],
     "terms": [
       "For new Octopus Energy customers who sign up online via a referral link.",
@@ -322,7 +347,7 @@
       },
       {
         "q": "When will I receive the £50 Octopus credit?",
-        "a": "Once your switch has completed and your first monthly Direct Debit has been taken — typically around four weeks after signing up."
+        "a": "Once your switch has completed and your first monthly Direct Debit has been taken — usually four weeks after signing up."
       },
       {
         "q": "Can existing Octopus customers use a referral code?",
@@ -486,75 +511,6 @@
     ]
   },
   {
-    "slug": "airbnb",
-    "name": "Airbnb",
-    "category": "Hosting",
-    "tagline": "Start hosting your home — my link supports me at no cost to you",
-    "summary": "List your home on Airbnb and earn from guests, with step-by-step listing tools, pricing tips and AirCover protection for hosts.",
-    "about": "Airbnb is an online marketplace for short-term stays, experiences and services. As a host you create a listing for your home, set your own prices, availability and house rules, and Airbnb handles bookings, payments and messaging. Every host gets AirCover for Hosts, which includes damage protection and liability insurance. Listing is free; Airbnb takes a service fee from each booking.",
-    "url": "https://www.airbnb.co.uk/rp/stephp2808?s=67&unique_share_id=58a506e7-0876-4300-85f2-0ec959f1d533",
-    "website": "https://www.airbnb.co.uk",
-    "brandColor": "#ff385c",
-    "titleHook": "Start Hosting Your Home",
-    "youGet": {
-      "headline": "Airbnb’s standard host offer — no extra bonus",
-      "detail": "Airbnb’s host referral programme rewards the person who refers you, not the new host, so you list and earn exactly as you would without the link. Your fees and payouts are unaffected."
-    },
-    "iGet": {
-      "headline": "A cash reward from Airbnb after your first booking",
-      "detail": "I may earn a reward when you use my referral link to start hosting. Airbnb pays it after your first qualifying booking completes; the amount depends on where your listing is and is never deducted from your earnings."
-    },
-    "steps": [
-      "Open my Airbnb host referral link and select “Create your listing”.",
-      "Publish an entire home listing — for example a flat, house or cabin.",
-      "Accept and complete your first booking within 180 days of starting your listing.",
-      "That’s it — Airbnb pays the referral reward to me about 30 days later, at no cost to you."
-    ],
-    "terms": [
-      "For people publishing an Airbnb listing as an owner for the first time, in an eligible country.",
-      "The listing must be an entire home. Private rooms, shared rooms, hotel rooms, republished listings and listings connected through an API do not count.",
-      "Your first booking must be completed within 180 days of starting your listing through the link, and be worth at least US$100 (or the local equivalent) before taxes and fees.",
-      "Airbnb shows the person who referred you your listing’s progress — for example when it is published and when its first booking completes. If you’d rather not share that, list directly on Airbnb instead."
-    ],
-    "faqs": [
-      {
-        "q": "Do new hosts get a bonus from an Airbnb referral link?",
-        "a": "No. Airbnb’s host referral programme pays a reward to the person who refers you, not to the new host. You list and earn exactly as you would otherwise."
-      },
-      {
-        "q": "How does the Airbnb host referral work?",
-        "a": "Open my referral link and create your listing from that page. Once you publish an entire home and complete your first qualifying booking within 180 days, Airbnb pays me a cash reward. It does not change your fees or payouts."
-      },
-      {
-        "q": "Is there an Airbnb referral code for hosts?",
-        "a": "No code is needed. Airbnb tracks host referrals through the link, so open it and start your listing from there."
-      },
-      {
-        "q": "Can I get a discount on an Airbnb stay through this link?",
-        "a": "No. This is a host referral link for people listing their home, not a guest discount for booking a stay."
-      }
-    ],
-    "keywords": [
-      "Airbnb host referral",
-      "Airbnb referral link",
-      "become an Airbnb host",
-      "list my home on Airbnb",
-      "holiday let"
-    ],
-    "sources": [
-      "https://www.airbnb.co.uk/help/article/3872"
-    ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
-    "history": [
-      {
-        "date": "2026-12-23",
-        "youGet": "Airbnb’s standard host offer — no extra bonus",
-        "iGet": "A cash reward from Airbnb after your first booking"
-      }
-    ]
-  },
-  {
     "slug": "aj-bell",
     "name": "AJ Bell",
     "category": "Investing",
@@ -707,8 +663,8 @@
       "detail": "Join TopCashback through my link and earn your first £10 of cashback within 180 days. TopCashback then adds a £10 sign-up bonus to your account. This bonus is for new members joining by 31 January 2027."
     },
     "iGet": {
-      "headline": "Up to £25 cashback",
-      "detail": "TopCashback pays me a referral bonus of up to £25 once your first £10 of cashback is approved."
+      "headline": "£25 referral bonus",
+      "detail": "TopCashback pays me a £25 referral bonus as a Plus member (£20 for Classic members) once your first £10 of cashback is approved."
     },
     "steps": [
       "Open my TopCashback referral link and create your free account.",
@@ -750,9 +706,14 @@
       "https://www.topcashback.co.uk/ref/member1295284421137",
       "https://www.topcashback.co.uk/referrals/terms/"
     ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£10 sign-up bonus",
+        "iGet": "£25 referral bonus"
+      },
       {
         "date": "2026-12-23",
         "youGet": "£10 sign-up bonus",
@@ -775,8 +736,8 @@
       "detail": "Join Quidco through my link and, once you have earned £5 of confirmed cashback, Quidco adds a £10 referral bonus to your account."
     },
     "iGet": {
-      "headline": "Up to £25 referral bonus",
-      "detail": "Quidco pays me a referral bonus of up to £25 at the same time as yours, once your first £5 of cashback is confirmed."
+      "headline": "£25 referral bonus",
+      "detail": "Quidco pays me a £25 referral bonus as a Premium member (£20 for Basic members) at the same time as yours, once your first £5 of cashback is confirmed."
     },
     "steps": [
       "Open my Quidco referral link and join for free.",
@@ -818,9 +779,14 @@
       "https://support.quidco.com/en/articles/4126465-sharing-the-cashback-love-refer-a-friend-to-quidco",
       "https://www.quidco.com/article/refer-a-friend/"
     ],
-    "lastChecked": "2026-12-23",
-    "lastChanged": "2026-12-23",
+    "lastChecked": "2026-12-24",
+    "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "£10 referral bonus",
+        "iGet": "£25 referral bonus"
+      },
       {
         "date": "2026-12-23",
         "youGet": "£10 referral bonus",
@@ -912,8 +878,8 @@
       "detail": "My invite link gives you an £80 voucher to spend on your first case of wine. The voucher has a minimum spend (shown on the voucher — for example, £80 off a case worth £119.99 or more, excluding delivery)."
     },
     "iGet": {
-      "headline": "Naked Wines credit (around £10)",
-      "detail": "Once your first order ships, Naked Wines adds credit to my account — currently around £10 per friend. It can only be spent on Naked Wines and expires after 24 months."
+      "headline": "£10 Naked Wines credit",
+      "detail": "Once your first order ships, Naked Wines adds £10 of credit to my account. It can only be spent on Naked Wines and expires after 24 months."
     },
     "steps": [
       "Open my Naked Wines invite link and claim the £80 voucher.",
@@ -961,6 +927,11 @@
       {
         "date": "2026-12-24",
         "youGet": "£80 off your first case of wine",
+        "iGet": "£10 Naked Wines credit"
+      },
+      {
+        "date": "2026-12-24",
+        "youGet": "£80 off your first case of wine",
         "iGet": "Naked Wines credit (around £10)"
       }
     ]
@@ -981,8 +952,8 @@
       "detail": "Sign up through my link and you get 30% off your first 2 weeks of deliveries, followed by 20% off weeks 3 and 4."
     },
     "iGet": {
-      "headline": "Reward worth up to £15",
-      "detail": "Once you have created a new account at a new address and spent £20, I am emailed a choice of rewards worth up to £15: a £15 Milk & More voucher, or a £10 Amazon or John Lewis voucher."
+      "headline": "£15 Milk & More voucher",
+      "detail": "Once you have created a new account at a new address and spent £20, I can choose a £15 Milk & More voucher (or a £10 Amazon or John Lewis voucher instead)."
     },
     "steps": [
       "Open my Milk & More link.",
@@ -1011,7 +982,7 @@
       },
       {
         "q": "Is there a minimum spend?",
-        "a": "The discount applies to your deliveries, and my reward is only paid once you have spent £20 with Milk & More."
+        "a": "The discount applies to your deliveries straight away. My reward is only paid once you have spent £20 with Milk & More."
       }
     ],
     "keywords": [
@@ -1027,6 +998,11 @@
     "lastChecked": "2026-12-24",
     "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "30% off your first 2 weeks",
+        "iGet": "£15 Milk & More voucher"
+      },
       {
         "date": "2026-12-24",
         "youGet": "30% off your first 2 weeks",
@@ -1113,8 +1089,8 @@
       "detail": "Use my link and you get 30% off your first Thortful order."
     },
     "iGet": {
-      "headline": "Around £5 reward",
-      "detail": "When you place your first order, I receive a reward of around £5. Thortful does not publish this figure prominently, so treat it as approximate."
+      "headline": "£5 Thortful credit",
+      "detail": "When you place your first order, I receive £5 of Thortful credit."
     },
     "steps": [
       "Open my Thortful link and claim your discount.",
@@ -1153,6 +1129,11 @@
     "lastChecked": "2026-12-24",
     "lastChanged": "2026-12-24",
     "history": [
+      {
+        "date": "2026-12-24",
+        "youGet": "30% off your first order",
+        "iGet": "£5 Thortful credit"
+      },
       {
         "date": "2026-12-24",
         "youGet": "30% off your first order",

@@ -75,14 +75,14 @@
     {
       "slug": "sell-and-earn",
       "name": "Sell & earn",
-      "topic": "Selling, Car Sales & Hosting",
-      "h1": "Sell & earn referral codes: second-hand, cars & hosting",
-      "intro": "Earn from things you already have — sell clothes, sell your car or host your home — with a referral reward on top where one exists.",
-      "categories": ["Fashion & second-hand", "Cars", "Hosting"],
+      "topic": "Selling & Car Sales",
+      "h1": "Sell & earn referral codes: second-hand clothes & cars",
+      "intro": "Earn from things you already have — sell clothes or sell your car — with a referral reward on top where one exists.",
+      "categories": ["Fashion & second-hand", "Cars"],
       "faqs": [
         {
           "q": "Do I have to buy anything to get these rewards?",
-          "a": "It depends on the service. Some rewards follow your first purchase or sale, others your first booking as a host. Each offer page lists exactly what triggers the reward."
+          "a": "No. These rewards follow your first listings and sale, or selling your car — each offer page lists exactly what triggers the reward."
         },
         {
           "q": "Why list offers with no extra bonus for you?",
