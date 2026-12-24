@@ -264,7 +264,7 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 .copy[data-copied] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 /* In offer lists the copy button always sits on its own line, so cards line up whatever the code/label length. */
 .card .code { display: grid; grid-template-columns: auto 1fr; align-items: baseline; }
-.card .code .copy { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+.card .code .copy { grid-column: 1 / -1; justify-self: end; margin-left: 0; }
 
 /* Referral detail page */
 /* Baseline alignment: links carry tap-target padding that the separators and current page don't. */
