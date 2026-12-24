@@ -1,6 +1,7 @@
 /**
  * Privacy-first click analytics: pure helpers shared by the Worker (src/worker.js) and `npm run stats`.
- * Events are counted in aggregate — no cookies, IP addresses or full user agents are ever stored.
+ * Events are counted in aggregate (offer clicks/copies are also logged individually with a timestamp) — no cookies,
+ * IP addresses, full user agents or identifiers are ever stored.
  */
 
 export const EVENTS = new Set(['view', 'click', 'copy']);
@@ -137,8 +138,8 @@ export const summarise = (rows, referrals, { conversion = 0.1, values = {} } = {
   };
 };
 
-const pct = (r) => (r == null ? '–' : `${Math.round(r * 1000) / 10}%`);
-const gbp = (n) => (n == null ? '?' : `£${Number.isInteger(n) ? n : n.toFixed(2)}`);
+export const pct = (r) => (r == null ? '–' : `${Math.round(r * 1000) / 10}%`);
+export const gbp = (n) => (n == null ? '?' : `£${Number.isInteger(n) ? n : n.toFixed(2)}`);
 
 const table = (headers, rows) => {
   const widths = headers.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i]).length)));

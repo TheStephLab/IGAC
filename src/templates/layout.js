@@ -1,7 +1,7 @@
 import { html, raw } from '../lib/html.js';
 import { serializeJsonLd } from '../lib/seo.js';
 import { absoluteUrl, sitePath } from '../lib/url.js';
-import { searchNavLink } from './components.js';
+import { searchNavLink, themeSwitch } from './components.js';
 import { markSvg } from './images.js';
 
 /**
@@ -61,6 +61,7 @@ ${page.modified && html`<meta property="article:modified_time" content="${page.m
 <meta name="twitter:description" content="${page.description}">
 <meta name="twitter:image" content="${ogImage}">
 <meta name="twitter:image:alt" content="${page.ogImageAlt}">
+${assets.themeBoot && html`<script>${raw(assets.themeBoot)}</script>`}
 <style>${raw(assets.css)}</style>
 ${page.jsonLd && html`<script type="application/ld+json">${raw(serializeJsonLd(page.jsonLd))}</script>`}
 </head>
@@ -75,6 +76,7 @@ ${page.jsonLd && html`<script type="application/ld+json">${raw(serializeJsonLd(p
 <a href="${href('#faq')}">FAQ</a>
 ${searchNavLink(basePath)}
 </nav>
+${themeSwitch()}
 </div>
 </header>
 <main id="main" tabindex="-1">
@@ -96,7 +98,7 @@ ${topics.map((t) => html`<a href="${href(t.path)}">${t.name}</a>`)}
 <a href="${config.repoUrl}">Source code</a>
 </nav>
 <p><strong>Disclosure:</strong> links marked “Get offer” are personal referral links. If you sign up through one, I may receive the reward shown alongside it — and you get any new-customer offer shown. Offers are set by each provider and can change; always check the provider’s page before you commit.</p>
-<p>No cookies, no tracking, no ads — <a href="${href('privacy/')}">privacy policy</a>. © ${config.year} ${config.author}.</p>
+<p>No cookies, no personal tracking, no ads — <a href="${href('privacy/')}">privacy policy</a>. © ${config.year} ${config.author}.</p>
 </div>
 </footer>
 <p id="live" class="sr-only" role="status" aria-live="polite"></p>

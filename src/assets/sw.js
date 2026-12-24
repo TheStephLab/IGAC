@@ -4,6 +4,8 @@ const CACHE = `${PREFIX}__VERSION__`;
 const PRECACHE = __PRECACHE__;
 const OPTIONAL = __OPTIONAL__;
 const OFFLINE_FALLBACK = '__OFFLINE__';
+// The private dashboard must never be cached, and its Cloudflare Access sign-in redirects must reach the network untouched.
+const PRIVATE = new URL('stats', self.registration.scope).pathname;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -38,7 +40,9 @@ const remember = (event, request, response) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname === PRIVATE || url.pathname.startsWith(`${PRIVATE}/`)) return;
 
   if (request.mode === 'navigate') {
     // Network-first keeps offers fresh; the cache makes the site work offline.
