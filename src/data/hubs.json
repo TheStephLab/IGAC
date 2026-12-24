@@ -55,6 +55,24 @@
       ]
     },
     {
+      "slug": "flowers-and-gifts",
+      "name": "Flowers & gifts",
+      "topic": "Flowers, Cards & Gifts",
+      "h1": "Flowers & gift referral codes: bouquets, cards & presents",
+      "intro": "First-order discounts on flowers, greeting cards and gifts — what you save, and what I get when you order through my link.",
+      "categories": ["Flowers & gifts"],
+      "faqs": [
+        {
+          "q": "Can I use these offers to send a gift to someone else?",
+          "a": "Yes. The discount applies to your order, and you can usually have flowers or cards sent straight to the recipient with a personal message."
+        },
+        {
+          "q": "Can I use a referral code if I have ordered before?",
+          "a": "Usually not. These first-order discounts are for new customers only — each offer page lists who qualifies."
+        }
+      ]
+    },
+    {
       "slug": "sell-and-earn",
       "name": "Sell & earn",
       "topic": "Selling, Car Sales & Hosting",

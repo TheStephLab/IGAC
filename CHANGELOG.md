@@ -14,6 +14,7 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 - A timestamped click log: each offer click or code copy is stored with its time, offer, page, country and device type (`migrations/0002_events.sql`). The owner's own clicks are skipped while signed in to Access.
 - A light / dark / system theme switcher in the header. It follows the system setting by default, remembers a choice per device and is applied before first paint.
 - Naked Wines (£80 off your first case), in the renamed "Food, drink & pets" hub.
+- Six new offers: Milk & More, Bloom & Wild, Thortful, Bunches, Truespeed and Myracle, plus a new "Flowers & gifts" hub.
 - Topic hub pages (`/money/`, `/home-and-utilities/`, `/food-and-pets/`, `/sell-and-earn/`) and a TopCashback vs Quidco comparison, defined in `src/data/hubs.json`. Every offer belongs to one hub, and hubs are linked from the home page, breadcrumbs and every footer.
 - A reward-changes log (`/changes/`) and Atom feed (`changes.xml`), plus "Latest reward changes" on the home page.
 - A dated reward history, "last changed" date and trust line on each offer page. The daily offer check records `lastChanged` and `history` automatically, and the sitemap's `lastmod` now uses `lastChanged`.
