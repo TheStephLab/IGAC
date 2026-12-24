@@ -952,8 +952,8 @@
       "detail": "Sign up through my link and you get 30% off your first 2 weeks of deliveries, followed by 20% off weeks 3 and 4."
     },
     "iGet": {
-      "headline": "£15 Milk & More voucher",
-      "detail": "Once you have created a new account at a new address and spent £20, I can choose a £15 Milk & More voucher (or a £10 Amazon or John Lewis voucher instead)."
+      "headline": "£15 reward choice",
+      "detail": "Once you have created a new account at a new address and spent £20, I can choose a £15 reward for Milk & More, Amazon or John Lewis."
     },
     "steps": [
       "Open my Milk & More link.",
@@ -1001,7 +1001,7 @@
       {
         "date": "2026-12-24",
         "youGet": "30% off your first 2 weeks",
-        "iGet": "£15 Milk & More voucher"
+        "iGet": "£15 reward choice"
       },
       {
         "date": "2026-12-24",
