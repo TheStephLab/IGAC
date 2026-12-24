@@ -6,6 +6,8 @@ All notable changes to I Get A Cut are documented here. The format follows [Keep
 
 ### Changed
 
+- Mobile header: a single row with the brand, a search icon and a menu button. The nav links and theme switch open in a native `popover` sheet, which closes on Escape, an outside tap or choosing a link. Browsers without popover support keep the inline layout.
+
 - Every offer now states an exact reward ("50% off your first box", "£15 in Vinted vouchers"). The validator rejects hedged or catch-all wording such as "up to", "around" or "discount on your first box", and the daily checker's prompt asks for exact figures.
 - On offer cards, the Copy / Copy link button sits on its own line beneath the code.
 - Better mobile layout: a sticky frosted header, a single-line eyebrow badge, tighter spacing, more compact cards with full-width action buttons, comparison tables that stack into cards, larger tap targets, and `content-visibility` on card grids.

@@ -173,6 +173,18 @@ describe('build output', () => {
     }
   });
 
+  it('collapses the main nav and theme switch into a native popover menu', () => {
+    for (const name of pagePaths) {
+      const header = page(name).match(/<header class="site-header">.*?<\/header>/s)?.[0];
+      assert.ok(header, `${name} header`);
+      const menu = header.match(/<div class="site-menu" id="(\w[\w-]*)" popover>(.*)<\/div>\s*<\/div>\s*<\/header>/s);
+      assert.ok(menu, `${name} popover menu`);
+      assert.ok(header.includes(`popovertarget="${menu[1]}"`), `${name} menu button targets the popover`);
+      assert.match(menu[2], /<nav class="nav" aria-label="Main">/, `${name} main nav is in the menu`);
+      assert.match(menu[2], /<fieldset class="theme-switch"/, `${name} theme switch is in the menu`);
+    }
+  });
+
   it('lists every indexable page in the sitemap with lastmod', async () => {
     const xml = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
     assert.ok(xml.includes(`<loc>${SITE_URL}</loc>`));

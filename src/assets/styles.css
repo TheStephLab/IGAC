@@ -121,14 +121,20 @@ ul, ol { padding-left: 1.25rem; }
   -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header { background: var(--bg); } }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; }
+.site-header .wrap { display: flex; align-items: center; gap: 1.25rem; min-height: 4rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; margin-inline-end: auto; font-weight: 750; text-decoration: none; letter-spacing: -0.01em; white-space: nowrap; }
 .brand svg { width: 2rem; height: 2rem; flex: none; }
-.nav { display: flex; align-items: center; gap: 1.25rem; margin-inline-start: auto; font-size: 0.95rem; }
-.nav a { text-decoration: none; color: var(--muted); }
-.nav a:hover { color: var(--ink); text-decoration: underline; }
-.nav-search { display: inline-flex; align-items: center; gap: 0.35rem; }
+.nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.95rem; }
+.nav a, .nav-search { text-decoration: none; color: var(--muted); }
+.nav a:hover, .nav-search:hover { color: var(--ink); text-decoration: underline; }
+.nav-search { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
 .nav-search svg { width: 1em; height: 1em; flex: none; }
+/* Wide screens: the menu wrapper dissolves so its nav and theme switch sit in the header row. */
+.site-menu, .menu-theme { display: contents; }
+.site-header .nav { order: 1; }
+.site-header .nav-search { order: 2; }
+.site-header .theme-switch { order: 3; }
+.menu-toggle, .menu-label { display: none; }
 .site-footer { border-top: 1px solid var(--line); margin-top: 5rem; padding: 2.5rem 0 3rem; font-size: 0.925rem; color: var(--muted); }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: 0.75rem; }
 /* Comfortable (≥24px) tap targets for small text links. */
@@ -148,6 +154,53 @@ ul, ol { padding-left: 1.25rem; }
 .theme-switch input:checked + svg { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 0 0 1px var(--line); }
 .theme-switch input:focus-visible + svg { outline: 3px solid var(--focus); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .theme-switch svg { transition: none; } }
+
+/* Narrow screens: one calm row (brand · search · menu). Nav and theme move into a native popover sheet,
+   which brings light-dismiss, Escape and focus return for free. Without popover support the old inline
+   layout remains, wrapping as needed. */
+@media (max-width: 44rem) {
+  .site-header .wrap { gap: 0.25rem; min-height: 3.5rem; flex-wrap: wrap; }
+  .site-menu:not(:popover-open) { display: none; }
+  .menu-toggle { order: 3; }
+  .site-header .nav-search, .menu-toggle {
+    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+    border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer;
+  }
+  .site-header .nav-search[hidden] { display: none; }
+  .site-header .nav-search svg { width: 1.25rem; height: 1.25rem; }
+  .site-header .nav-search span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .nav-search:hover, .menu-toggle:hover { background: var(--surface-2); text-decoration: none; }
+  .menu-toggle svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .menu-toggle path { transform-origin: 12px 12px; transition: transform 0.2s ease; }
+  .site-header:has(.site-menu:popover-open) .menu-top { transform: translateY(4px) rotate(45deg); }
+  .site-header:has(.site-menu:popover-open) .menu-bottom { transform: translateY(-4px) rotate(-45deg); }
+
+  .site-menu:popover-open {
+    display: flex; flex-direction: column; position: fixed; inset: 3.5rem 0 auto; width: auto; height: auto;
+    max-height: calc(100dvh - 3.5rem); overflow-y: auto; margin: 0; padding: 0.5rem 1.25rem 1.25rem;
+    border: 0; border-bottom: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.35);
+    opacity: 1; transform: none; transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.22s allow-discrete, display 0.22s allow-discrete;
+  }
+  @starting-style { .site-menu:popover-open { opacity: 0; transform: translateY(-0.5rem); } }
+  .site-menu::backdrop { background: rgb(0 0 0 / 0.35); }
+  .site-menu:popover-open .nav { flex-direction: column; align-items: stretch; gap: 0; font-size: 1.125rem; }
+  .site-menu:popover-open .nav a {
+    display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem;
+    border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none;
+  }
+  .site-menu:popover-open .nav a::after { content: "→"; color: var(--muted); font-weight: 400; }
+  .site-menu:popover-open .menu-theme { order: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; }
+  .site-menu:popover-open .menu-theme:has(.theme-switch[hidden]) { display: none; }
+  .site-menu:popover-open .menu-label { display: block; color: var(--muted); font-size: 0.95rem; }
+  .site-menu:popover-open .theme-switch svg { width: 2.5rem; height: 2.5rem; padding: 0.625rem; }
+  html:has(.site-menu:popover-open) { overflow: hidden; }
+}
+@supports not selector(:popover-open) {
+  .menu-toggle { display: none !important; }
+  @media (max-width: 44rem) { .site-header .nav { order: 4; flex-basis: 100%; gap: 0 1.1rem; } .site-header .nav a { display: inline-flex; align-items: center; min-height: 2.75rem; } }
+}
+@media (max-width: 44rem) and (prefers-reduced-motion: reduce) { .site-menu:popover-open, .menu-toggle path { transition: none; } }
 
 /* Hero */
 .hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 3.5rem); }
@@ -428,12 +481,6 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 @media (max-width: 30rem) {
   .split { grid-template-columns: 1fr; }
   .card .split { grid-template-columns: 1fr 1fr; }
-  .nav { gap: 0.25rem 1.1rem; }
-  .nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  /* Brand and theme switch share the top row; the nav gets a full-width row of its own. */
-  .site-header .wrap { row-gap: 0; min-height: 0; padding-top: 0.5rem; }
-  .site-header .nav { order: 1; flex-basis: 100%; margin: 0; }
-  .theme-switch svg { width: 2.25rem; height: 2.25rem; padding: 0.5625rem; }
   .hero { padding-block: 1.75rem 0.75rem; }
   .hero .lede { font-size: 1.05rem; }
   /* Denser cards: the reward panels sit side by side and both actions fill the row. */
@@ -470,7 +517,7 @@ img.mono { display: block; object-fit: cover; outline: 1px solid rgb(127 127 127
 }
 
 @media print {
-  .site-header nav, .theme-switch, .copy, .skip, .search, .empty, .sticky-cta { display: none; }
+  .site-header nav, .nav-search, .menu-toggle, .theme-switch, .copy, .skip, .search, .empty, .sticky-cta { display: none; }
   .card { box-shadow: none; }
   .narrow:has(> .receipt) { filter: none; }
 }
