@@ -243,8 +243,8 @@
       "detail": "Sign up for Monzo through my link and make your first card payment in the next 30 days to get a reward capped at £50. UK residents only. You’re not eligible if you’ve had Monzo or ever applied before."
     },
     "iGet": {
-      "headline": "£5, £10 or £20 cash",
-      "detail": "When your account is set up and you meet the conditions, I receive the same randomly selected amount that you do."
+      "headline": "£5, £10 or £20 for the first 100 referrals",
+      "detail": "For my first 100 successful referrals, I receive a randomly selected £5, £10 or £20. After that, I receive £5 per referral."
     },
     "steps": [
       "Open my Monzo invite link on your phone.",
@@ -285,9 +285,14 @@
       "https://join.monzo.com/c/016y5944",
       "https://monzo.com/legal/referral-scheme-h/terms-and-conditions"
     ],
-    "lastChecked": "2026-12-27",
-    "lastChanged": "2026-12-27",
+    "lastChecked": "2026-12-29",
+    "lastChanged": "2026-12-29",
     "history": [
+      {
+        "date": "2026-12-29",
+        "youGet": "£50 maximum reward",
+        "iGet": "£5, £10 or £20 for the first 100 referrals"
+      },
       {
         "date": "2026-12-27",
         "youGet": "£50 maximum reward",
@@ -958,7 +963,7 @@
     },
     "iGet": {
       "headline": "£15 reward choice",
-      "detail": "Once you have created a new account at a new address and spent £20, I can choose a £15 reward for Milk & More, Amazon or John Lewis."
+      "detail": "Once you have created a new account at a new address and spent £20, I can choose a reward worth up to £15 for Milk & More, Amazon or John Lewis."
     },
     "steps": [
       "Open my Milk & More link.",
@@ -1000,8 +1005,8 @@
       "https://www.milkandmore.co.uk/news/refer-a-friend",
       "https://www.milkandmore.co.uk/ran-offer-tac"
     ],
-    "lastChecked": "2026-12-24",
-    "lastChanged": "2026-12-24",
+    "lastChecked": "2026-12-29",
+    "lastChanged": "2026-12-29",
     "history": [
       {
         "date": "2026-12-24",
