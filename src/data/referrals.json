@@ -3,7 +3,7 @@
     "slug": "butternut-box",
     "name": "Butternut Box",
     "category": "Pets",
-    "tagline": "50% off your first box of fresh dog food",
+    "tagline": "25% off your first 2 boxes, plus free next day delivery",
     "summary": "Fresh, gently cooked dog food made with human-quality ingredients, portioned for your dog and delivered to your door.",
     "about": "Butternut Box makes fresh dog food from real meat, fish and vegetables, gently steam-cooked rather than ultra-processed. Each plan is tailored to your dog’s breed, age, weight and activity level, and meals arrive frozen in pre-portioned pouches. Butternut Box is a certified B Corp and donates a meal to a dog in need for every new customer who signs up through a referral.",
     "url": "https://butternutbox.com/Stephan22",
@@ -11,8 +11,8 @@
     "code": "Stephan22",
     "brandColor": "#ffd54d",
     "youGet": {
-      "headline": "50% off your first box",
-      "detail": "Sign up through my link (or enter code Stephan22 in the discount code box at checkout) and 50% is taken off your first box automatically. The discounted price is shown at checkout before you pay."
+      "headline": "25% off your first 2 boxes + free next day delivery",
+      "detail": "Sign up through my link to get 25% off your first 2 boxes and free next day delivery. The discounted price is shown at checkout before you pay."
     },
     "iGet": {
       "headline": "60% off my next box",
@@ -21,7 +21,7 @@
     "steps": [
       "Open my Butternut Box referral link.",
       "Tell Butternut about your dog — breed, age, weight and activity — to get a tailored plan.",
-      "At checkout, check 50% has been taken off your first box (or enter Stephan22 in the discount code box).",
+      "At checkout, check that 25% off your first 2 boxes and free next day delivery have been applied.",
       "Order your first box and choose a delivery date."
     ],
     "terms": [
@@ -37,7 +37,7 @@
       },
       {
         "q": "How much discount do I get with a Butternut Box referral code?",
-        "a": "My referral code gives you 50% off your first box. The discounted price is shown at checkout before you pay."
+        "a": "My referral offer gives you 25% off your first 2 boxes and free next day delivery. The discounted price is shown at checkout before you pay."
       },
       {
         "q": "Can existing customers use a Butternut Box referral code?",
@@ -51,7 +51,7 @@
     "keywords": [
       "Butternut Box referral code",
       "Butternut Box discount code",
-      "Butternut Box 50% off",
+      "Butternut Box 25% off first 2 boxes",
       "fresh dog food UK"
     ],
     "sources": [
@@ -59,9 +59,14 @@
       "https://help.butternutbox.com/en/articles/10533686-refer-a-friend",
       "https://butternutbox.com/en-gb/terms-and-conditions/refer-a-friend"
     ],
-    "lastChecked": "2026-12-24",
-    "lastChanged": "2026-12-24",
+    "lastChecked": "2026-12-30",
+    "lastChanged": "2026-12-30",
     "history": [
+      {
+        "date": "2026-12-30",
+        "youGet": "25% off your first 2 boxes + free next day delivery",
+        "iGet": "60% off my next box"
+      },
       {
         "date": "2026-12-24",
         "youGet": "50% off your first box",
@@ -73,7 +78,7 @@
         "iGet": "Discount on my next box"
       }
     ],
-    "titleHook": "50% Off Your First Box"
+    "titleHook": "25% Off Your First 2 Boxes"
   },
   {
     "slug": "gousto",
@@ -373,7 +378,7 @@
     "sources": [
       "https://share.octopus.energy/dusky-lemur-13"
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-30",
     "lastChanged": "2026-12-23",
     "history": [
       {
@@ -441,7 +446,7 @@
     "sources": [
       "https://help.motorway.co.uk/hc/en-gb/articles/7745221365788-How-does-Motorway-s-refer-a-friend-scheme-work"
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-30",
     "lastChanged": "2026-12-23",
     "history": [
       {
@@ -510,7 +515,7 @@
     "sources": [
       "https://airvpn.org/faq/referrals/"
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-30",
     "lastChanged": "2026-12-23",
     "history": [
       {
@@ -580,7 +585,7 @@
       "https://ajbell.mention-me.com/m/ol/kj9reyey-steph-pieri",
       "https://www.ajbell.co.uk/investment/accounts/offers/raf"
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-30",
     "lastChanged": "2026-12-23",
     "history": [
       {
@@ -648,7 +653,7 @@
     "sources": [
       "https://www.lloydsbank.com/current-accounts/refer-a-friend.html"
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-30",
     "lastChanged": "2026-12-23",
     "history": [
       {
@@ -862,7 +867,7 @@
     "sources": [
       "https://www.fusionfibregroup.co.uk/refer-and-earn"
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-30",
     "lastChanged": "2026-12-23",
     "history": [
       {
@@ -950,16 +955,16 @@
     "slug": "milk-and-more",
     "name": "Milk & More",
     "category": "Food & recipe boxes",
-    "tagline": "30% off your first 2 weeks of milk and grocery deliveries",
-    "titleHook": "30% Off Your First 2 Weeks",
-    "summary": "Milk, groceries and household essentials delivered to your door, with 30% off your first two weeks and 20% off the two after.",
+    "tagline": "30% off qualifying orders in the first 28 days",
+    "titleHook": "30% Off Your First 28 Days",
+    "summary": "Milk, groceries and household essentials delivered to your door, with 30% off qualifying orders in the first 28 days.",
     "about": "Milk & More is a UK doorstep delivery service that brings milk in glass bottles alongside eggs, bread, fruit and veg, groceries and household basics. Deliveries arrive on the days you choose and you can change, skip or pause them online. Its refer-a-friend scheme gives new customers a discount on their first weeks of deliveries.",
     "url": "https://r.milkandmore.co.uk/stephanp-314",
     "website": "https://www.milkandmore.co.uk",
     "brandColor": "#3d4d9b",
     "youGet": {
-      "headline": "30% off your first 2 weeks",
-      "detail": "Sign up through my link and you get 30% off your first 2 weeks of deliveries, followed by 20% off weeks 3 and 4."
+      "headline": "30% off your first 28 days",
+      "detail": "Sign up through my link and you get 30% off qualifying orders in the 28 days after you redeem the Promotion Code."
     },
     "iGet": {
       "headline": "£15 reward choice",
@@ -968,7 +973,7 @@
     "steps": [
       "Open my Milk & More link.",
       "Create a new account with your delivery address.",
-      "Choose your products and delivery days; the discount is applied to your first weeks.",
+      "Choose your products and delivery days, then enter the Promotion Code at checkout for 30% off qualifying orders in the next 28 days.",
       "Spend at least £20 on completed deliveries so the referral qualifies."
     ],
     "terms": [
@@ -980,7 +985,7 @@
     "faqs": [
       {
         "q": "What is the Milk & More referral offer?",
-        "a": "New customers who sign up through my link get 30% off their first 2 weeks of deliveries and 20% off weeks 3 and 4."
+        "a": "New customers who sign up through my link get 30% off qualifying orders in the 28 days after they redeem their Promotion Code."
       },
       {
         "q": "Am I locked into a contract?",
@@ -992,7 +997,7 @@
       },
       {
         "q": "Is there a minimum spend?",
-        "a": "The discount applies to your deliveries straight away. My reward is only paid once you have spent £20 with Milk & More."
+        "a": "The discount applies after you redeem the Promotion Code at checkout. My reward is only paid once you have spent £20 with Milk & More."
       }
     ],
     "keywords": [
@@ -1005,9 +1010,14 @@
       "https://www.milkandmore.co.uk/news/refer-a-friend",
       "https://www.milkandmore.co.uk/ran-offer-tac"
     ],
-    "lastChecked": "2026-12-29",
-    "lastChanged": "2026-12-29",
+    "lastChecked": "2026-12-30",
+    "lastChanged": "2026-12-30",
     "history": [
+      {
+        "date": "2026-12-30",
+        "youGet": "30% off your first 28 days",
+        "iGet": "£15 reward choice"
+      },
       {
         "date": "2026-12-24",
         "youGet": "30% off your first 2 weeks",
