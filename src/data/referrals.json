@@ -84,17 +84,17 @@
     "slug": "gousto",
     "name": "Gousto",
     "category": "Food & recipe boxes",
-    "tagline": "65% off your first box, 40% off your second and 25% off boxes 3–8",
+    "tagline": "70% off your first box, 40% off your second and 25% off boxes 3–8",
     "summary": "Recipe boxes with pre-measured ingredients and simple step-by-step recipes delivered to your door — plus ready-to-heat meals for busy nights.",
     "about": "Gousto is a UK recipe box service with a large weekly menu, including quick 20-minute meals, healthy options, family favourites and its Heat & Eat ready meals. Ingredients arrive pre-measured to reduce food waste, you choose how many recipes and portions you want each week, and you can skip a week or cancel for free at any time.",
     "url": "https://www.gousto.co.uk/raf/?promo_code=STEPH45479462",
     "website": "https://www.gousto.co.uk",
     "code": "STEPH45479462",
     "brandColor": "#e4002b",
-    "titleHook": "65% Off Your First Box",
+    "titleHook": "70% Off Your First Box",
     "youGet": {
-      "headline": "65% off box 1, 40% off box 2, 25% off boxes 3–8",
-      "detail": "My referral link gives you 65% off your first box, 40% off your second box and 25% off boxes 3–8."
+      "headline": "70% off box 1, 40% off box 2, 25% off boxes 3–8",
+      "detail": "My referral link gives you 70% off your first box, 40% off your second box and 25% off boxes 3–8."
     },
     "iGet": {
       "headline": "£20 Gousto credit",
@@ -119,7 +119,7 @@
       },
       {
         "q": "How much is the Gousto referral discount?",
-        "a": "Referral links give 65% off your first box, 40% off your second box and 25% off boxes 3–8."
+        "a": "Referral links give 70% off your first box, 40% off your second box and 25% off boxes 3–8."
       },
       {
         "q": "Can I cancel Gousto after my first box?",
@@ -140,9 +140,14 @@
       "https://www.gousto.co.uk/raf/?promo_code=STEPH45479462",
       "https://cook.gousto.co.uk/raf-tcs/"
     ],
-    "lastChecked": "2026-12-24",
-    "lastChanged": "2026-12-24",
+    "lastChecked": "2026-12-31",
+    "lastChanged": "2026-12-31",
     "history": [
+      {
+        "date": "2026-12-31",
+        "youGet": "70% off box 1, 40% off box 2, 25% off boxes 3–8",
+        "iGet": "£20 Gousto credit"
+      },
       {
         "date": "2026-12-24",
         "youGet": "65% off box 1, 40% off box 2, 25% off boxes 3–8",
@@ -218,7 +223,7 @@
       "https://www.vinted.co.uk/help/1591",
       "https://www.vinted.co.uk/help/3/95-using-a-referral-voucher"
     ],
-    "lastChecked": "2026-12-24",
+    "lastChecked": "2026-12-31",
     "lastChanged": "2026-12-24",
     "history": [
       {
@@ -936,7 +941,7 @@
       "https://www.nakedwines.co.uk/invite/steph-pieri",
       "https://www.nakedwines.co.uk/new-terms?group=refer2"
     ],
-    "lastChecked": "2026-12-24",
+    "lastChecked": "2026-12-31",
     "lastChanged": "2026-12-24",
     "history": [
       {
@@ -1083,7 +1088,7 @@
     "sources": [
       "https://www.bloomandwild.com/help/ordering/referral-reward"
     ],
-    "lastChecked": "2026-12-24",
+    "lastChecked": "2026-12-31",
     "lastChanged": "2026-12-24",
     "history": [
       {
@@ -1146,7 +1151,7 @@
     "sources": [
       "https://thortful.mention-me.com/m/ol/fv5bjurc-stephan-pieri"
     ],
-    "lastChecked": "2026-12-24",
+    "lastChecked": "2026-12-31",
     "lastChanged": "2026-12-24",
     "history": [
       {
@@ -1216,7 +1221,7 @@
       "https://www.bunches.co.uk/terms/membership-terms",
       "https://www.bunches.co.uk/journal/bunches-benefits-refer-a-friend"
     ],
-    "lastChecked": "2026-12-24",
+    "lastChecked": "2026-12-31",
     "lastChanged": "2026-12-24",
     "history": [
       {
@@ -1339,7 +1344,7 @@
     "sources": [
       "https://myracle.co.uk/pages/refer-a-friend"
     ],
-    "lastChecked": "2026-12-24",
+    "lastChecked": "2026-12-31",
     "lastChanged": "2026-12-24",
     "history": [
       {
